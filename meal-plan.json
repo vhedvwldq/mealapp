@@ -7,7 +7,13 @@
     "proteinMin": 130,
     "proteinTarget": 135,
     "proteinMax": 140,
-    "estimatedMaintenanceKcal": 2400
+    "estimatedMaintenanceKcal": 2400,
+    "carbsMin": 210,
+    "carbsTarget": 244,
+    "carbsMax": 280,
+    "fatMin": 55,
+    "fatTarget": 65,
+    "fatMax": 75
   },
   "weeklyPlan": [
     {
