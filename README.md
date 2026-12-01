@@ -1,6 +1,6 @@
-# MealApp v0.2
+# MealPlan v0.2.1
 
-Static mobile-first PWA. No build step or backend. Replace the existing repository files at the same GitHub Pages path. Export a backup from More before upgrading. Keep the installed app and its URL; the storage key remains `mealplan-v1` so the existing state is retained. Open the app online after deployment and reload or close/reopen to pick up the new service worker. Verify More says Version 0.2. iOS may retain the old Home Screen icon; only consider removing and re-adding the shortcut after exporting a backup.
+Static mobile-first PWA. No build step or backend. Replace the existing repository files at the same GitHub Pages path. Export a backup from More before upgrading. Keep the installed app and its URL; the storage key remains `mealplan-v1` so the existing state is retained. Open the app online after deployment and reload or close/reopen to pick up the new service worker. Verify More says Version 0.2.1. iOS may retain the old Home Screen icon; only consider removing and re-adding the shortcut after exporting a backup.
 
 ## Source files
 - `index.html`: UI and nutrition calculation engine.
@@ -17,3 +17,9 @@ Supplied nutritional values and all original recipe quantities are retained. Two
 
 ## Local testing
 Run `python -m http.server 8000` from this directory, then open `http://localhost:8000/`. JSON is fetched at runtime, so opening index.html directly from disk may not work. The main UI and calculation interactions were exercised in Chromium with local JSON fetch and storage mocked in-browser because the test environment blocked localhost navigation. Real network caching, persistence and iOS installation must still be checked on-device.
+
+## Changes in v0.2.1
+- Tap Office day / Home day on Today or Week to override the default for that date. Existing planned meals and logs stay unchanged; shopping updates office-supplied ingredients. Tap again to return to the baseline.
+- Lunch and dinner share all lunch/dinner recipes in the meal picker. Recipe library categories remain as originally defined.
+- Extras → Add → Custom accepts a name and independent calories, protein, carbs and fat for the total consumed. Custom entries can be edited or removed, are included in daily totals, weekly logged averages, history and backups, and are not reusable library ingredients.
+- Older backups are supported; no storage key change.
