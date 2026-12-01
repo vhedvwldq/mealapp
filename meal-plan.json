@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "targets": {
+    "kcalMin": 2000,
+    "kcalAverage": 2100,
+    "kcalMax": 2200,
+    "proteinMin": 130,
+    "proteinTarget": 135,
+    "proteinMax": 140,
+    "estimatedMaintenanceKcal": 2400
+  },
+  "weeklyPlan": [
+    {
+      "day": "Monday",
+      "office": true,
+      "meals": {
+        "breakfast": "B1",
+        "lunch": "L1",
+        "snack": "S1",
+        "dinner": "D1"
+      }
+    },
+    {
+      "day": "Tuesday",
+      "office": true,
+      "meals": {
+        "breakfast": "B1",
+        "lunch": "L2",
+        "snack": "S2",
+        "dinner": "D1"
+      }
+    },
+    {
+      "day": "Wednesday",
+      "office": false,
+      "meals": {
+        "breakfast": "B1",
+        "lunch": "L3",
+        "snack": "S1",
+        "dinner": "D2"
+      }
+    },
+    {
+      "day": "Thursday",
+      "office": true,
+      "meals": {
+        "breakfast": "B1",
+        "lunch": "L1",
+        "snack": "S2",
+        "dinner": "D2"
+      }
+    },
+    {
+      "day": "Friday",
+      "office": true,
+      "meals": {
+        "breakfast": "B1",
+        "lunch": "L4",
+        "snack": "S3",
+        "dinner": "D3"
+      }
+    },
+    {
+      "day": "Saturday",
+      "office": false,
+      "meals": {
+        "breakfast": "B1",
+        "lunch": "L3",
+        "snack": "S2",
+        "dinner": "D3"
+      }
+    },
+    {
+      "day": "Sunday",
+      "office": false,
+      "meals": {
+        "breakfast": "B1",
+        "lunch": "L4",
+        "snack": "S1",
+        "dinner": "D4"
+      }
+    }
+  ],
+  "optionalAdditions": [
+    {
+      "ingredientId": "banana",
+      "quantity": 1,
+      "unit": "whole"
+    },
+    {
+      "ingredientId": "apple",
+      "quantity": 1,
+      "unit": "whole"
+    },
+    {
+      "ingredientId": "nuts",
+      "quantity": 15,
+      "unit": "g"
+    },
+    {
+      "ingredientId": "oil",
+      "quantity": 10,
+      "unit": "g"
+    },
+    {
+      "ingredientId": "rice_dry",
+      "quantity": 30,
+      "unit": "g"
+    },
+    {
+      "ingredientId": "milk",
+      "quantity": 200,
+      "unit": "ml"
+    }
+  ]
+}

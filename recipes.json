@@ -1,0 +1,472 @@
+{
+  "schemaVersion": 1,
+  "recipes": [
+    {
+      "id": "B1",
+      "name": "Yogurt bowl + shake",
+      "category": "breakfast",
+      "servings": 1,
+      "ingredients": [
+        {
+          "ingredientId": "yogurt",
+          "quantity": 1,
+          "unit": "pot"
+        },
+        {
+          "ingredientId": "granola",
+          "quantity": 40,
+          "unit": "g"
+        },
+        {
+          "ingredientId": "berries",
+          "quantity": 50,
+          "unit": "g"
+        },
+        {
+          "ingredientId": "protein_powder",
+          "quantity": 1,
+          "unit": "scoop"
+        }
+      ],
+      "instructions": "Mix yogurt, granola and berries. Shake protein with water."
+    },
+    {
+      "id": "B2",
+      "name": "Oats + yogurt + shake",
+      "category": "breakfast",
+      "servings": 1,
+      "ingredients": [
+        {
+          "ingredientId": "oats",
+          "quantity": 40,
+          "unit": "g"
+        },
+        {
+          "ingredientId": "milk",
+          "quantity": 200,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "yogurt",
+          "quantity": 1,
+          "unit": "pot"
+        },
+        {
+          "ingredientId": "protein_powder",
+          "quantity": 0.5,
+          "unit": "scoop"
+        },
+        {
+          "ingredientId": "banana",
+          "quantity": 1,
+          "unit": "whole"
+        }
+      ],
+      "instructions": "Cook oats in milk; serve with yogurt. Mix powder with water."
+    },
+    {
+      "id": "S1",
+      "name": "Bar + banana",
+      "category": "snack",
+      "servings": 1,
+      "ingredients": [
+        {
+          "ingredientId": "protein_bar",
+          "quantity": 1,
+          "unit": "bar"
+        },
+        {
+          "ingredientId": "banana",
+          "quantity": 1,
+          "unit": "whole"
+        }
+      ],
+      "instructions": "Pack both for the afternoon."
+    },
+    {
+      "id": "S2",
+      "name": "Yogurt, fruit and nuts",
+      "category": "snack",
+      "servings": 1,
+      "ingredients": [
+        {
+          "ingredientId": "yogurt",
+          "quantity": 1,
+          "unit": "pot"
+        },
+        {
+          "ingredientId": "apple",
+          "quantity": 1,
+          "unit": "whole"
+        },
+        {
+          "ingredientId": "nuts",
+          "quantity": 15,
+          "unit": "g"
+        }
+      ],
+      "instructions": "Serve yogurt with nuts and fruit."
+    },
+    {
+      "id": "S3",
+      "name": "Milk, yogurt and banana",
+      "category": "snack",
+      "servings": 1,
+      "ingredients": [
+        {
+          "ingredientId": "milk",
+          "quantity": 200,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "yogurt",
+          "quantity": 1,
+          "unit": "pot"
+        },
+        {
+          "ingredientId": "banana",
+          "quantity": 1,
+          "unit": "whole"
+        }
+      ],
+      "instructions": "Eat separately or blend into a smoothie."
+    },
+    {
+      "id": "L1",
+      "name": "Office pasta salad + tofu",
+      "category": "lunch",
+      "servings": 1,
+      "ingredients": [
+        {
+          "ingredientId": "office_pasta",
+          "quantity": 200,
+          "unit": "g"
+        },
+        {
+          "ingredientId": "tofu",
+          "quantity": 150,
+          "unit": "g"
+        },
+        {
+          "ingredientId": "gouda",
+          "quantity": 1,
+          "unit": "slice"
+        },
+        {
+          "ingredientId": "salad",
+          "quantity": 1,
+          "unit": "portion"
+        },
+        {
+          "ingredientId": "oil",
+          "quantity": 5,
+          "unit": "g"
+        }
+      ],
+      "instructions": "Pan-sear tofu in measured oil. Pack tofu and cheese; mix into office salad."
+    },
+    {
+      "id": "L2",
+      "name": "Office lentil and egg salad",
+      "category": "lunch",
+      "servings": 1,
+      "ingredients": [
+        {
+          "ingredientId": "lentils",
+          "quantity": 230,
+          "unit": "g"
+        },
+        {
+          "ingredientId": "egg",
+          "quantity": 2,
+          "unit": "whole"
+        },
+        {
+          "ingredientId": "gouda",
+          "quantity": 1,
+          "unit": "slice"
+        },
+        {
+          "ingredientId": "bread",
+          "quantity": 40,
+          "unit": "g"
+        },
+        {
+          "ingredientId": "salad",
+          "quantity": 1,
+          "unit": "portion"
+        },
+        {
+          "ingredientId": "oil",
+          "quantity": 5,
+          "unit": "g"
+        }
+      ],
+      "instructions": "Drain and rinse lentils; boil eggs. Pack with cheese and bread; add salad and oil."
+    },
+    {
+      "id": "L3",
+      "name": "Black bean rice bowl",
+      "category": "lunch",
+      "servings": 1,
+      "ingredients": [
+        {
+          "ingredientId": "rice_dry",
+          "quantity": 65,
+          "unit": "g"
+        },
+        {
+          "ingredientId": "black_beans",
+          "quantity": 115,
+          "unit": "g"
+        },
+        {
+          "ingredientId": "tofu",
+          "quantity": 125,
+          "unit": "g"
+        },
+        {
+          "ingredientId": "vegetables",
+          "quantity": 100,
+          "unit": "g"
+        },
+        {
+          "ingredientId": "oil",
+          "quantity": 5,
+          "unit": "g"
+        }
+      ],
+      "instructions": "Cook rice; pan-sear tofu and vegetables in oil, stir in drained beans. Serve with rice."
+    },
+    {
+      "id": "L4",
+      "name": "Office chickpea and tofu salad",
+      "category": "lunch",
+      "servings": 1,
+      "ingredients": [
+        {
+          "ingredientId": "chickpeas",
+          "quantity": 115,
+          "unit": "g"
+        },
+        {
+          "ingredientId": "tofu",
+          "quantity": 150,
+          "unit": "g"
+        },
+        {
+          "ingredientId": "bread",
+          "quantity": 60,
+          "unit": "g"
+        },
+        {
+          "ingredientId": "salad",
+          "quantity": 1,
+          "unit": "portion"
+        },
+        {
+          "ingredientId": "oil",
+          "quantity": 5,
+          "unit": "g"
+        }
+      ],
+      "instructions": "Drain chickpeas, cook tofu in oil, pack with bread and combine with office salad."
+    },
+    {
+      "id": "D1",
+      "name": "Soy bolognese pasta",
+      "category": "dinner",
+      "servings": 1,
+      "ingredients": [
+        {
+          "ingredientId": "pasta_dry",
+          "quantity": 120,
+          "unit": "g"
+        },
+        {
+          "ingredientId": "soy_dry",
+          "quantity": 40,
+          "unit": "g"
+        },
+        {
+          "ingredientId": "tomato_sauce",
+          "quantity": 150,
+          "unit": "g"
+        },
+        {
+          "ingredientId": "sofrito",
+          "quantity": 50,
+          "unit": "g"
+        },
+        {
+          "ingredientId": "gouda",
+          "quantity": 1,
+          "unit": "slice"
+        },
+        {
+          "ingredientId": "oil",
+          "quantity": 5,
+          "unit": "g"
+        }
+      ],
+      "instructions": "Hydrate soy and drain. Saute sofrito in oil, add soy and tomato sauce; simmer 10 minutes. Cook pasta and top with sauce and cheese."
+    },
+    {
+      "id": "D2",
+      "name": "Tofu and egg fried rice",
+      "category": "dinner",
+      "servings": 1,
+      "ingredients": [
+        {
+          "ingredientId": "rice_dry",
+          "quantity": 70,
+          "unit": "g"
+        },
+        {
+          "ingredientId": "tofu",
+          "quantity": 110,
+          "unit": "g"
+        },
+        {
+          "ingredientId": "egg",
+          "quantity": 2,
+          "unit": "whole"
+        },
+        {
+          "ingredientId": "vegetables",
+          "quantity": 150,
+          "unit": "g"
+        },
+        {
+          "ingredientId": "oil",
+          "quantity": 5,
+          "unit": "g"
+        }
+      ],
+      "instructions": "Cook rice and cool promptly if making ahead. Fry tofu and vegetables in oil, scramble eggs, add rice and heat through."
+    },
+    {
+      "id": "D3",
+      "name": "Lentil stew with eggs",
+      "category": "dinner",
+      "servings": 1,
+      "ingredients": [
+        {
+          "ingredientId": "lentils",
+          "quantity": 230,
+          "unit": "g"
+        },
+        {
+          "ingredientId": "rice_dry",
+          "quantity": 55,
+          "unit": "g"
+        },
+        {
+          "ingredientId": "egg",
+          "quantity": 2,
+          "unit": "whole"
+        },
+        {
+          "ingredientId": "sofrito",
+          "quantity": 100,
+          "unit": "g"
+        },
+        {
+          "ingredientId": "oil",
+          "quantity": 5,
+          "unit": "g"
+        }
+      ],
+      "instructions": "Cook rice. Saute sofrito, add drained lentils and water as needed; simmer. Serve with boiled eggs."
+    },
+    {
+      "id": "D4",
+      "name": "Potatoes, tofu and vegetables",
+      "category": "dinner",
+      "servings": 1,
+      "ingredients": [
+        {
+          "ingredientId": "potatoes",
+          "quantity": 350,
+          "unit": "g"
+        },
+        {
+          "ingredientId": "tofu",
+          "quantity": 150,
+          "unit": "g"
+        },
+        {
+          "ingredientId": "vegetables",
+          "quantity": 150,
+          "unit": "g"
+        },
+        {
+          "ingredientId": "oil",
+          "quantity": 10,
+          "unit": "g"
+        },
+        {
+          "ingredientId": "gouda",
+          "quantity": 1,
+          "unit": "slice"
+        }
+      ],
+      "instructions": "Roast chopped potatoes and tofu with oil and seasoning at 200 C until tender (30–40 minutes). Cook vegetables and serve with cheese."
+    },
+    {
+      "id": "L5",
+      "name": "Office pasta salad (base)",
+      "category": "lunch",
+      "servings": 1,
+      "ingredients": [
+        {
+          "ingredientId": "office_pasta",
+          "quantity": 200,
+          "unit": "g"
+        },
+        {
+          "ingredientId": "office_lettuce",
+          "quantity": 1,
+          "unit": "portion"
+        }
+      ],
+      "officeBase": true,
+      "instructions": "Add your own protein, carbohydrate if needed, and dressing. Adjust the office portion to what you actually receive."
+    },
+    {
+      "id": "L6",
+      "name": "Office plain salad (base)",
+      "category": "lunch",
+      "servings": 1,
+      "ingredients": [
+        {
+          "ingredientId": "salad",
+          "quantity": 1,
+          "unit": "portion"
+        }
+      ],
+      "officeBase": true,
+      "instructions": "Add your own protein, carbohydrate if needed, and dressing. Adjust the office portion to what you actually receive."
+    },
+    {
+      "id": "L7",
+      "name": "Office quinoa salad (base)",
+      "category": "lunch",
+      "servings": 1,
+      "ingredients": [
+        {
+          "ingredientId": "office_quinoa",
+          "quantity": 150,
+          "unit": "g"
+        },
+        {
+          "ingredientId": "salad",
+          "quantity": 1,
+          "unit": "portion"
+        }
+      ],
+      "officeBase": true,
+      "instructions": "Add your own protein, carbohydrate if needed, and dressing. Adjust the office portion to what you actually receive."
+    }
+  ]
+}

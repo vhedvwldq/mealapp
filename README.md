@@ -1,27 +1,19 @@
-# MealPlan — mobile PWA prototype 0.1
+# MealApp v0.2
 
-A static mobile-first vegetarian meal planner, based on the supplied December 2026 meal plan. No dependencies, accounts, build step, analytics, or backend.
+Static mobile-first PWA. No build step or backend. Replace the existing repository files at the same GitHub Pages path. Export a backup from More before upgrading. Keep the installed app and its URL; the storage key remains `mealplan-v1` so the existing state is retained. Open the app online after deployment and reload or close/reopen to pick up the new service worker. Verify More says Version 0.2. iOS may retain the old Home Screen icon; only consider removing and re-adding the shortcut after exporting a backup.
 
-## Publish on GitHub Pages
-1. Create a public GitHub repository called `mealplan` (GitHub Free supports Pages for public repos).
-2. Extract the ZIP and upload all files at the root of the repository, not inside a subfolder. Commit to `main`.
-3. Settings → Pages → Build and deployment → Source: Deploy from a branch → Branch: `main` / `(root)` → Save.
-4. Once GitHub Pages shows the live URL, open it on the iPhone in Safari. Usually `https://YOUR-USERNAME.github.io/mealplan/`.
-5. Safari → Share → Add to Home Screen → enable Open as Web App if shown → Add. Open the icon and allow the first online load. Try again with airplane mode to verify offline support.
+## Source files
+- `index.html`: UI and nutrition calculation engine.
+- `ingredients.json`: nutritional reference quantities and units; calories are independent of P/C/F. IDs must remain stable. Office supplied flags identify salad bases.
+- `recipes.json`: original 13 recipes plus L5–L7 office base recipes. All quantities are per serving.
+- `meal-plan.json`: weekly rotation, office days, targets and extras.
+- `manifest.webmanifest`, `sw.js`, icons: PWA shell and offline cache.
 
-For desktop preview, open index.html (browser storage behavior may vary for file URLs). For local web testing, run `python -m http.server 8000` inside this directory and visit `http://localhost:8000`.
+## Usage
+Today → Edit plan or Edit log → choose a recipe, change salad base (keeps non-office additions), add/swap/remove ingredients, adjust quantities, save. Recipe defaults stay unchanged. Restore recipe resets the ingredients of the currently selected recipe. Substitutions start at the replacement ingredient's database reference quantity, not an automatic nutritional equivalence. Batch preparation scales whole-batch ingredient quantities while keeping per-portion nutrition unchanged. Batch-only edits are temporary; save a date-specific variation through Today. Shopping uses saved plans, not actual logs or unsaved batch edits. Office ingredients count as supplied only on office days for lunch. The original prep checklist is fixed. The original weekly rotation is unchanged. Existing logs recalculate using the new database; old backups remain supported. Data are local; no sync. Do not add private information to the public repo.
 
-## Features
-- Daily and weekly plan with repeating baseline; edit meals and servings per date. Meal logs are independent of the plan.
-- Original 13 recipes, 6 optional extras, calories/protein, logged history and weekly averages (partial logged days included).
-- Recipe search, favorites, batch sizing and temporary ingredient quantity adjustments.
-- Fixed baseline prep checklists; update the plan manually if recipes are swapped. Weekends include a Saturday reminder for D4 and Sunday prep for the next week.
-- Computed weekly groceries, office-supplied ingredients separated, drained legume package estimates. Extras and pantry inventory excluded.
-- Local storage, JSON backup/restore. Export frequently; clearing site data or switching device may erase or separate records. GitHub Pages hosts the app, not your logs; the bundled recipe data and targets are publicly visible if published publicly. Do not upload backup files to GitHub.
-- Manifest and service worker for standalone/offline behavior. Install and offline mode have not been tested on a physical iPhone.
+## Data decisions
+Supplied nutritional values and all original recipe quantities are retained. Two ingredients were added: office lettuce (estimated 1 portion, 15 kcal, 1 g protein, 3 g carbs, 0.2 g fat) and cooked quinoa (USDA FoodData Central SR Legacy 168917, per 100 g: 120 kcal, 4.4 g protein, 21.3 g carbs, 1.92 g fat). Default office quinoa portion is an editable 150 g estimate; pasta is 200 g cooked, as supplied. No dressing in any base. Office meal templates are not complete meals. Custom ingredient/recipe authoring and editable goals in the UI are not implemented yet; update the JSON files to change them. If you edit the database, preserve IDs and measurement units used by existing logs. Existing logs are not immutable nutritional snapshots.
 
-## Nutrition limits
-Recipe-level calorie/protein totals and ingredient amounts follow the PDF. Summing rounded recipe values may differ by 0.1 g from the displayed PDF daily totals. Carbs and fat are not provided; no invented values. Temporary ingredient edits do not recalculate nutrition or change the saved recipe or shopping list. Whole-serving multipliers do scale the original totals. For future versions, add an ingredient nutrition table and durable custom recipe editing.
-
-## Development
-`index.html` contains HTML, CSS, JavaScript, and seed recipe data. `manifest.webmanifest` defines installation metadata; `sw.js` caches the app shell; PNGs are home-screen icons. Keep the repository URL stable so browser storage stays associated with the same site. Bump the service worker cache version when releasing changes, without changing the localStorage key unless migrating data deliberately.
+## Local testing
+Run `python -m http.server 8000` from this directory, then open `http://localhost:8000/`. JSON is fetched at runtime, so opening index.html directly from disk may not work. The main UI and calculation interactions were exercised in Chromium with local JSON fetch and storage mocked in-browser because the test environment blocked localhost navigation. Real network caching, persistence and iOS installation must still be checked on-device.

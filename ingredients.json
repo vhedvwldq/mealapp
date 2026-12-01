@@ -1,0 +1,456 @@
+{
+  "schemaVersion": 1,
+  "ingredients": [
+    {
+      "id": "tofu",
+      "name": "Firm tofu",
+      "nutritionBasis": {
+        "quantity": 100,
+        "unit": "g"
+      },
+      "nutrition": {
+        "kcal": 172,
+        "protein": 16.5,
+        "fat": 8.2,
+        "carbs": 2
+      },
+      "source": "user_label"
+    },
+    {
+      "id": "soy_dry",
+      "name": "Textured soy protein, dry",
+      "nutritionBasis": {
+        "quantity": 30,
+        "unit": "g"
+      },
+      "nutrition": {
+        "kcal": 83,
+        "protein": 15,
+        "fat": 0.9,
+        "carbs": 4.1
+      },
+      "source": "user_label"
+    },
+    {
+      "id": "granola",
+      "name": "Granola",
+      "nutritionBasis": {
+        "quantity": 40,
+        "unit": "g"
+      },
+      "nutrition": {
+        "kcal": 163,
+        "protein": 2.8,
+        "fat": 5.6,
+        "carbs": 26.4
+      },
+      "source": "user_label"
+    },
+    {
+      "id": "protein_bar",
+      "name": "Wild Protein bar",
+      "nutritionBasis": {
+        "quantity": 1,
+        "unit": "bar"
+      },
+      "nutrition": {
+        "kcal": 168,
+        "protein": 15,
+        "fat": 4.2,
+        "carbs": 17.5
+      },
+      "source": "user_label",
+      "notes": "One bar = 45 g."
+    },
+    {
+      "id": "gouda",
+      "name": "Gouda cheese",
+      "nutritionBasis": {
+        "quantity": 1,
+        "unit": "slice"
+      },
+      "nutrition": {
+        "kcal": 59,
+        "protein": 4.9,
+        "fat": 4.3,
+        "carbs": 0.2
+      },
+      "source": "user_label",
+      "notes": "One slice = 17 g."
+    },
+    {
+      "id": "yogurt",
+      "name": "Loncoleche Protein Natural yogurt",
+      "nutritionBasis": {
+        "quantity": 1,
+        "unit": "pot"
+      },
+      "nutrition": {
+        "kcal": 84,
+        "protein": 12.3,
+        "fat": 0.1,
+        "carbs": 8.3
+      },
+      "source": "user_label",
+      "notes": "One pot = 140 g."
+    },
+    {
+      "id": "protein_powder",
+      "name": "Protein powder",
+      "nutritionBasis": {
+        "quantity": 1,
+        "unit": "scoop"
+      },
+      "nutrition": {
+        "kcal": 120,
+        "protein": 25,
+        "fat": 1,
+        "carbs": 2
+      },
+      "source": "user_label",
+      "notes": "Scoop means one label serving; gram weight unknown."
+    },
+    {
+      "id": "rice_dry",
+      "name": "Rice, dry",
+      "nutritionBasis": {
+        "quantity": 50,
+        "unit": "g"
+      },
+      "nutrition": {
+        "kcal": 173,
+        "protein": 3.6,
+        "fat": 0,
+        "carbs": 40
+      },
+      "source": "user_estimate"
+    },
+    {
+      "id": "pasta_dry",
+      "name": "Pasta, dry",
+      "nutritionBasis": {
+        "quantity": 80,
+        "unit": "g"
+      },
+      "nutrition": {
+        "kcal": 257,
+        "protein": 9,
+        "fat": 2,
+        "carbs": 51
+      },
+      "source": "user_estimate"
+    },
+    {
+      "id": "milk",
+      "name": "Lactose-free skim milk",
+      "nutritionBasis": {
+        "quantity": 200,
+        "unit": "ml"
+      },
+      "nutrition": {
+        "kcal": 68,
+        "protein": 6.6,
+        "fat": 0.2,
+        "carbs": 9.8
+      },
+      "source": "user_estimate"
+    },
+    {
+      "id": "office_pasta",
+      "name": "Office pasta, cooked",
+      "nutritionBasis": {
+        "quantity": 200,
+        "unit": "g"
+      },
+      "nutrition": {
+        "kcal": 257,
+        "protein": 9,
+        "fat": 2,
+        "carbs": 51
+      },
+      "source": "derived_estimate",
+      "notes": "Assumes 200 g cooked = 80 g dry; actual hydration varies.",
+      "providedAtOffice": true
+    },
+    {
+      "id": "egg",
+      "name": "Large egg",
+      "nutritionBasis": {
+        "quantity": 1,
+        "unit": "whole"
+      },
+      "nutrition": {
+        "kcal": 72,
+        "protein": 6.3,
+        "fat": 4.8,
+        "carbs": 0.4
+      },
+      "source": "estimate"
+    },
+    {
+      "id": "banana",
+      "name": "Medium banana",
+      "nutritionBasis": {
+        "quantity": 1,
+        "unit": "whole"
+      },
+      "nutrition": {
+        "kcal": 105,
+        "protein": 1.3,
+        "fat": 0.4,
+        "carbs": 27
+      },
+      "source": "estimate"
+    },
+    {
+      "id": "apple",
+      "name": "Medium apple",
+      "nutritionBasis": {
+        "quantity": 1,
+        "unit": "whole"
+      },
+      "nutrition": {
+        "kcal": 95,
+        "protein": 0.5,
+        "fat": 0.3,
+        "carbs": 25
+      },
+      "source": "estimate"
+    },
+    {
+      "id": "lentils",
+      "name": "Lentils, drained",
+      "nutritionBasis": {
+        "quantity": 115,
+        "unit": "g"
+      },
+      "nutrition": {
+        "kcal": 133,
+        "protein": 10.4,
+        "fat": 0.4,
+        "carbs": 23.2
+      },
+      "source": "estimate",
+      "notes": "Wasil box approx. 230 g drained; generic nutrition, not verified label."
+    },
+    {
+      "id": "chickpeas",
+      "name": "Chickpeas, drained",
+      "nutritionBasis": {
+        "quantity": 115,
+        "unit": "g"
+      },
+      "nutrition": {
+        "kcal": 160,
+        "protein": 8,
+        "fat": 3,
+        "carbs": 25
+      },
+      "source": "estimate",
+      "notes": "Wasil box approx. 230 g drained; generic nutrition, not verified label."
+    },
+    {
+      "id": "black_beans",
+      "name": "Black beans, drained",
+      "nutritionBasis": {
+        "quantity": 115,
+        "unit": "g"
+      },
+      "nutrition": {
+        "kcal": 140,
+        "protein": 9,
+        "fat": 0.6,
+        "carbs": 25
+      },
+      "source": "estimate",
+      "notes": "Wasil box approx. 230 g drained; generic nutrition, not verified label."
+    },
+    {
+      "id": "nuts",
+      "name": "Mixed nuts",
+      "nutritionBasis": {
+        "quantity": 30,
+        "unit": "g"
+      },
+      "nutrition": {
+        "kcal": 180,
+        "protein": 5.5,
+        "fat": 16,
+        "carbs": 6
+      },
+      "source": "estimate"
+    },
+    {
+      "id": "oil",
+      "name": "Olive oil",
+      "nutritionBasis": {
+        "quantity": 10,
+        "unit": "g"
+      },
+      "nutrition": {
+        "kcal": 90,
+        "protein": 0,
+        "fat": 10,
+        "carbs": 0
+      },
+      "source": "estimate"
+    },
+    {
+      "id": "oats",
+      "name": "Oats, dry",
+      "nutritionBasis": {
+        "quantity": 40,
+        "unit": "g"
+      },
+      "nutrition": {
+        "kcal": 152,
+        "protein": 5.2,
+        "fat": 2.8,
+        "carbs": 27
+      },
+      "source": "estimate"
+    },
+    {
+      "id": "berries",
+      "name": "Frozen berries",
+      "nutritionBasis": {
+        "quantity": 50,
+        "unit": "g"
+      },
+      "nutrition": {
+        "kcal": 25,
+        "protein": 0.4,
+        "fat": 0.2,
+        "carbs": 6
+      },
+      "source": "estimate"
+    },
+    {
+      "id": "bread",
+      "name": "Bread",
+      "nutritionBasis": {
+        "quantity": 100,
+        "unit": "g"
+      },
+      "nutrition": {
+        "kcal": 260,
+        "protein": 9,
+        "fat": 3.3,
+        "carbs": 49
+      },
+      "source": "estimate"
+    },
+    {
+      "id": "salad",
+      "name": "Office lettuce and tomato",
+      "nutritionBasis": {
+        "quantity": 1,
+        "unit": "portion"
+      },
+      "nutrition": {
+        "kcal": 20,
+        "protein": 1,
+        "fat": 0.2,
+        "carbs": 4
+      },
+      "source": "estimate",
+      "notes": "Approximate office portion; excludes dressing and pasta.",
+      "providedAtOffice": true
+    },
+    {
+      "id": "vegetables",
+      "name": "Mixed vegetables",
+      "nutritionBasis": {
+        "quantity": 100,
+        "unit": "g"
+      },
+      "nutrition": {
+        "kcal": 45,
+        "protein": 2,
+        "fat": 0.5,
+        "carbs": 8
+      },
+      "source": "estimate"
+    },
+    {
+      "id": "tomato_sauce",
+      "name": "Tomato sauce",
+      "nutritionBasis": {
+        "quantity": 100,
+        "unit": "g"
+      },
+      "nutrition": {
+        "kcal": 40,
+        "protein": 1.3333333333,
+        "fat": 0.5,
+        "carbs": 7
+      },
+      "source": "estimate"
+    },
+    {
+      "id": "sofrito",
+      "name": "Sofrito",
+      "nutritionBasis": {
+        "quantity": 100,
+        "unit": "g"
+      },
+      "nutrition": {
+        "kcal": 40,
+        "protein": 1,
+        "fat": 0.5,
+        "carbs": 8
+      },
+      "source": "estimate",
+      "notes": "Assumes plain vegetable mix without added oil; oil is counted separately."
+    },
+    {
+      "id": "potatoes",
+      "name": "Potatoes, raw",
+      "nutritionBasis": {
+        "quantity": 100,
+        "unit": "g"
+      },
+      "nutrition": {
+        "kcal": 77,
+        "protein": 2,
+        "fat": 0.1,
+        "carbs": 17.5
+      },
+      "source": "estimate"
+    },
+    {
+      "id": "office_quinoa",
+      "name": "Office quinoa, cooked",
+      "nutritionBasis": {
+        "quantity": 100,
+        "unit": "g"
+      },
+      "nutrition": {
+        "kcal": 120,
+        "protein": 4.4,
+        "fat": 1.92,
+        "carbs": 21.3
+      },
+      "source": "USDA FoodData Central SR Legacy 168917",
+      "notes": "Plain cooked quinoa; actual office portion is estimated.",
+      "providedAtOffice": true
+    },
+    {
+      "id": "office_lettuce",
+      "name": "Office lettuce",
+      "nutritionBasis": {
+        "quantity": 1,
+        "unit": "portion"
+      },
+      "nutrition": {
+        "kcal": 15,
+        "protein": 1,
+        "fat": 0.2,
+        "carbs": 3
+      },
+      "source": "estimate",
+      "notes": "Estimated lettuce-only portion; no dressing.",
+      "providedAtOffice": true
+    }
+  ]
+}
