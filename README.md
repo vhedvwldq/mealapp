@@ -1,3 +1,7 @@
+# MealPlan v0.2.4
+
+Adds all database ingredients to Extras (quantity in native units) and optional saving of manually entered meals to the recipe library. Saved lunch/dinner meals are shared. Saved meals have no known shopping quantities. Existing localStorage key and backup version are retained. Export a backup before updating. Upload all files to the same GitHub Pages repository.
+
 # MealPlan v0.2.3
 
 Static mobile-first PWA. No build step or backend. Replace the existing repository files at the same GitHub Pages path. Export a backup from More before upgrading. Keep the installed app and its URL; the storage key remains `mealplan-v1` so the existing state is retained. Open the app online after deployment and reload or close/reopen to pick up the new service worker. Verify More says Version 0.2.3. iOS may retain the old Home Screen icon; only consider removing and re-adding the shortcut after exporting a backup.
