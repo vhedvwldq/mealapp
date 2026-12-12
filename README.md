@@ -1,3 +1,42 @@
+# MealPlan v0.4.0 · Supabase review build
+
+The static PWA uses the Supabase JavaScript client with the signed-in user's session and the project's publishable key. The client manages session persistence and refresh in browser storage. Use a trusted browser profile and origin. Sign out on shared devices. Supabase requests are outside the service worker's scope.
+
+## Using the review build
+
+- Sign in with an existing email and password. More shows the current account, sync time, manual refresh, sign-out and ingredient management. New accounts need seeded defaults and library rows.
+- Launch, sign-in, resume, reconnect and Sync now read the nine user-scoped tables. An open editor delays background refresh until it closes. The app reads paginated data after a save as well. This can take time on large accounts.
+- Open a recipe to edit the library or save a copy. Batch ingredient quantities are divided by servings for the app's per-serving editor. Cooking more portions does not change the stored yield. Use library ingredients for reusable batches. Manual meals can still be saved from the meal editor.
+- The old mealplan-v1 backup remains separate. Sign out and choose Open local backup only to access it. Local edits stay local. Export JSON includes the current catalog when signed in. Imports require local mode and confirmation. Store exports privately.
+- Cloud state stays in memory. Offline edits fail and revert. After a network error or conflict, sync and inspect the changed entries before retrying. A cold start needs connectivity for cloud data.
+
+## Data and review considerations
+
+The two supplied CSVs define columns and indexes. No migration or policy changes are included. sync.js uses the supplied keys and compares original values on conditional updates and deletes, including unversioned library rows. Inserts use primary-key uniqueness. Updates increment revision and set updated_at where supplied. Empty results and duplicate insert errors stop the save. Historical calories and macros come from nutrition_snapshot. An explicit change to consumption takes a new snapshot.
+
+The CSVs do not specify JSON contracts, checks, triggers or RLS policy definitions. Read-only MCP results confirmed nested default settings, meal payloads and total macro snapshots. Verify the following conventions against a migrated test account before release.
+
+- Plans use the existing app's meal entry format. Meal slots use lowercase breakfast, lunch, snack and dinner. Recipe categories follow the bundled library. Manual nutrition is per serving.
+- Preferences use targetOverrides or direct target fields. Auxiliary payloads use favorites, shopping and prep. Other top-level settings and auxiliary keys are retained. Ingredient metadata uses the app's existing flags. IDs used in inline controls must be safe identifiers.
+- Test concurrent MCP edits, RLS denial, revision triggers, and large settings or auxiliary rows. PostgREST comparison filters include original values in request URLs. Protect request logs. Very large filters can exceed gateway limits and fail the save.
+- Multiple requests are not a transaction. A recipe header may succeed before the ingredient insert fails. Recipes without ingredients or manual nutrition are omitted. Multi-row edits may partially succeed. Refresh before retrying. Concurrent downloads do not provide a single database snapshot.
+
+## Verification
+
+From the repository root run `node --test tests/sync.test.cjs` with Node 22 or newer. All seven tests passed for mapping, scaling, historical snapshots, change selection, row identity and conflict handling.
+
+For the browser test, run `python -m http.server 8041 --bind 127.0.0.1` and then `python tests/browser.py` in another terminal with Python Playwright and /usr/bin/chromium installed. The 390 × 844 Chromium test passed with mocked Supabase endpoints, including sign-in, authenticated requests, reload, offline rollback, adding and removing a log, navigation, deferred resume, manual refresh, backup isolation, export, local restore and sign-out. No live database writes or physical iPhone tests were performed.
+
+## Deployment after approval
+
+1. Use a separate HTTPS preview origin for review. Check email/password login and RLS with a test account. Verify defaults, targets, historical totals and a recipe created through MCP. Confirm a concurrent edit produces a visible conflict.
+2. Export the old backup. Once reviewed, publish the static files together at the existing GitHub Pages path, including sync.js, cloud.js, vendor and sw.js. No build step is needed. vendor/supabase.js is the UMD distribution from @supabase/supabase-js 2.120.0 with its MIT license.
+3. Reopen online and verify More shows 0.4.0. Check the mealplan-v040 cache, Home Screen launch, resume, sign-out, and offline failures on iPhone. The manifest, icons and OAuth consent page are unchanged.
+
+---
+
+## Previous versions
+
 # MealPlan v0.2.4
 
 Adds all database ingredients to Extras (quantity in native units) and optional saving of manually entered meals to the recipe library. Saved lunch/dinner meals are shared. Saved meals have no known shopping quantities. Existing localStorage key and backup version are retained. Export a backup before updating. Upload all files to the same GitHub Pages repository.
