@@ -89,12 +89,16 @@ function library(db) {
 }
 function unpack(db) {
   const result = fresh(),
-    aux = db.aux_state[0]?.payload ?? {},
+    aux = clone(db.aux_state[0]?.payload ?? {}),
     prefs = db.settings[0]?.preferences ?? {};
-  for (const field of ["favorites", "prep", "shopping"])
+  for (const field of ["favorites", "prep", "shopping", "savedMeals"])
     result[field] = aux[field] ?? result[field];
-  result.targetOverrides =
-    prefs.targetOverrides ?? (validTargets(prefs) ? prefs : null);
+  requireData(
+    validSavedMeals(result.savedMeals),
+    "Invalid saved meal templates",
+  );
+  registerSavedMeals(result.savedMeals);
+  result.targetOverrides = clone(prefs.targetOverrides ?? null);
   requireData(
     !result.targetOverrides || validTargets(result.targetOverrides),
     "Invalid cloud targets",
@@ -103,7 +107,7 @@ function unpack(db) {
   for (const table of ["logs", "plans", "extras"])
     for (const x of db[table]) {
       const d = x.meal_date,
-        v = { ...x.payload };
+        v = clone(x.payload);
       requireData(/^\d{4}-\d{2}-\d{2}$/.test(d));
       delete v._snapshot;
       delete v._uuid;
@@ -148,26 +152,19 @@ function changes(db, before, after) {
     const old = db[table].find((r) =>
       keys[table].every((k) => r[k] === key[k]),
     );
+    if (
+      old?.payload &&
+      data?.payload &&
+      ["logs", "plans", "extras"].includes(table)
+    ) {
+      // Keep provenance, including the original MCP request and batch snapshot.
+      const { id, name, servings, ingredients, nutrition, ...metadata } =
+        old.payload;
+      data.payload = { ...metadata, ...data.payload };
+    }
     if (old || data)
       ops.push({ table, old, next: data ? { ...key, ...data } : null });
   }
-  for (const [id, v] of Object.entries(after.savedMeals))
-    if (!before.savedMeals[id]) {
-      requireData(
-        !db.recipes.some((x) => x.id === id),
-        "Recipe already exists",
-      );
-      put(
-        "recipes",
-        { id },
-        {
-          name: v.name,
-          category: categories[cats.indexOf(id[0])],
-          servings: 1,
-          manual_nutrition: v.nutrition,
-        },
-      );
-    }
   function consumption(v) {
     const { _uuid, _snapshot, ...payload } = v;
     return { payload, nutrition_snapshot: macros(value(payload)) };
@@ -217,19 +214,19 @@ function changes(db, before, after) {
   }
   const aux = { ...db.aux_state[0]?.payload };
   let dirty = false;
-  for (const k of ["favorites", "prep", "shopping"])
+  for (const k of ["favorites", "prep", "shopping", "savedMeals"])
     if (!same(before[k], after[k])) {
       aux[k] = after[k];
       dirty = true;
     }
-  if (dirty) put("aux_state", {}, { payload: aux });
+  if (dirty) {
+    put("aux_state", {}, { payload: aux });
+    // A new template must exist before a plan or log references it.
+    if (!same(before.savedMeals, after.savedMeals)) ops.unshift(ops.pop());
+  }
   if (!same(before.targetOverrides, after.targetOverrides)) {
     let preferences = { ...db.settings[0].preferences };
-    if (validTargets(preferences)) {
-      for (const t of targetSpecs)
-        for (const k of [t.min, t.goal, t.max]) delete preferences[k];
-      Object.assign(preferences, after.targetOverrides);
-    } else preferences.targetOverrides = after.targetOverrides;
+    preferences.targetOverrides = after.targetOverrides;
     put("settings", {}, { preferences });
   }
   return ops;
@@ -298,4 +295,44 @@ async function writeRow(client, uid, { table, old, next }) {
     "Conflict or access denied. Sync and review before retrying.",
   );
   return data[0];
+}
+
+// Keep only request identities in memory after an uncertain result. Never replay
+// an edit on reconnect. A fresh explicit attempt with identical data may reuse it.
+function recipeLog(db, op) {
+  const v = op.next?.payload;
+  if (
+    op.table !== "logs" ||
+    op.old ||
+    !v ||
+    v.ingredients ||
+    !db.recipes.some((r) => r.id === v.id && !r.manual_nutrition)
+  )
+    return null;
+  return {
+    rpc: "mealapp_log_recipe_v033",
+    args: {
+      p_recipe_id: v.id,
+      p_date: op.next.meal_date,
+      p_meal_type: op.next.meal_type,
+      p_portions: v.servings,
+    },
+  };
+}
+function recipeCopy(editor, name, instructions) {
+  const { id, servings, rows } = editor;
+  return {
+    rpc: "mealapp_save_recipe_v033",
+    args: {
+      p_name: name,
+      p_category: RD[id].category,
+      p_servings: servings,
+      p_instructions: instructions,
+      p_items: rows.map((v) => ({
+        ingredient_id: v.ingredientId,
+        quantity: v.quantity * servings,
+        unit: v.unit,
+      })),
+    },
+  };
 }

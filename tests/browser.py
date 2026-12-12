@@ -64,6 +64,9 @@ for rows in data.values():
         row["user_id"] = uid
 
 
+save_ids = []
+
+
 def api(route):
     req = route.request
     if "/auth/" in req.url:
@@ -78,6 +81,53 @@ def api(route):
         )
     assert req.headers["authorization"] == "Bearer " + jwt
     table = req.url.split("?")[0].split("mealapp_")[-1]
+    if table == "save_recipe_v033":
+        args = req.post_data_json
+        assert args["p_servings"] == 2 and args["p_category"] == "breakfast"
+        save_ids.append(args["p_request_id"])
+        if len(save_ids) == 1:
+            return route.fulfill(status=409, json={"message": "Simulated save failure"})
+        rid = "R-" + save_ids[-1]
+        data["recipes"].append(
+            dict(
+                data["recipes"][0],
+                id=rid,
+                servings=2,
+                name=args["p_name"],
+                category=args["p_category"],
+            )
+        )
+        for pos, item in enumerate(args["p_items"]):
+            data["recipe_ingredients"].append(
+                dict(
+                    user_id=uid,
+                    recipe_id=rid,
+                    position=pos,
+                    ingredient_id=item["ingredient_id"],
+                    quantity=item["quantity"],
+                )
+            )
+        return route.fulfill(json={"recipe": {"id": rid}})
+    if table == "log_recipe_v033":
+        args = req.post_data_json
+        assert args["p_meal_type"] == "breakfast" and args["p_portions"] == 1
+        snap = dict(kcal=150, protein=5, carbs=27, fat=2)
+        row = dict(
+            user_id=uid,
+            meal_type=args["p_meal_type"],
+            meal_date=args["p_date"],
+            payload=dict(
+                id="custom",
+                servings=1,
+                name="Example",
+                recipe_id=args["p_recipe_id"],
+                request_id=args["p_request_id"],
+                nutrition=snap,
+            ),
+            nutrition_snapshot=snap,
+        )
+        data["logs"].append(row)
+        return route.fulfill(json=row)
     rows = data[table]
     if req.method == "GET":
         assert "user_id=eq." + uid in req.url
@@ -150,6 +200,16 @@ p.wait_for_function("!!R.external_recipe && !!I.external && !busy")
 data["ingredients"][-1]["name"] = "External update"
 p.evaluate("refresh()")
 assert p.evaluate("I.external.name==='External update'")
+p.on("dialog", lambda dialog: dialog.accept("Test copy"))
+p.evaluate('openRecipe("B1",2)')
+p.evaluate("saveBatch()")
+assert p.evaluate("!!problem")
+p.evaluate("refresh()")
+assert len(save_ids) == 1
+p.evaluate('openRecipe("B1",2)')
+p.evaluate("saveBatch()")
+assert len(save_ids) == 2 and save_ids[0] == save_ids[1]
+assert p.evaluate("id=>same(defaultRows(id),defaultRows('B1'))", "R-" + save_ids[1])
 with p.expect_download() as download:
     p.evaluate("exportData()")
 exported = json.load(open(download.value.path()))
@@ -159,7 +219,7 @@ p.wait_for_selector("#email")
 assert p.evaluate("localStorage.getItem('mealplan-v1')") == backup
 p.evaluate("openLocal()")
 assert p.evaluate("state.favorites.includes('B1')")
-p.evaluate("data=>restoreLocal(data)",exported["data"])
+p.evaluate("data=>restoreLocal(data)", exported["data"])
 assert p.evaluate("!!R.external_recipe && I.external.name==='External update'")
 assert not errors, errors
 b.close()

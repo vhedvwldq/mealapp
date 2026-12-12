@@ -78,10 +78,12 @@ async function logout() {
     lock(false);
   }
 }
+const requestIds = new Map();
 function sessionChanged(event, session) {
   const user = session?.user ?? null;
   if (user?.id === account?.id && event !== "INITIAL_SESSION") return;
   generation++;
+  requestIds.clear();
   localMode = false;
   account = user;
   db = committed = null;
@@ -181,13 +183,38 @@ async function synchronize(ops = null) {
       for (const op of ops) {
         requireData(token === generation, "Session changed");
         sent = true;
-        await writeRow(client, uid, op);
+        const call = op.rpc ? op : recipeLog(db, op);
+        const extra = op.table === "extras" && !op.old;
+        if (call || extra) {
+          const key = JSON.stringify(
+            call || [op.next.meal_date, op.next.payload],
+          );
+          const id =
+            requestIds.get(key) ?? (extra ? op.next.id : crypto.randomUUID());
+          requestIds.set(key, id);
+          if (call) {
+            const { error } = await client.rpc(call.rpc, {
+              ...call.args,
+              p_request_id: id,
+            });
+            if (error) throw error;
+          } else
+            await writeRow(client, uid, { ...op, next: { ...op.next, id } });
+        } else await writeRow(client, uid, op);
       }
     }
     if (token !== generation) return false;
     const rows = await pull(client, uid);
     if (token !== generation) return false;
     installRows(rows);
+    for (const [key, id] of requestIds) {
+      if (
+        rows.extras.some((x) => x.id === id) ||
+        rows.logs.some((x) => x.payload.request_id === id) ||
+        rows.recipes.some((x) => x.id === "R-" + id)
+      )
+        requestIds.delete(key);
+    }
     synced = new Date().toLocaleString();
     problem = "";
     render();
@@ -265,37 +292,11 @@ async function saveBatch() {
     return toast("Use library ingredients for a batch recipe");
   const name = prompt("New recipe name", R[id][0] + " copy")?.trim();
   if (!name) return;
-  const category = RD[id].category,
-    recipe_id = cats[categories.indexOf(category)] + "_" + crypto.randomUUID();
-  const ops = [
-    {
-      table: "recipes",
-      next: {
-        id: recipe_id,
-        name,
-        category,
-        servings: 1,
-        instructions: RD[id].instructions,
-      },
-    },
-  ];
-  const first = Math.min(
-    ...db.recipe_ingredients
-      .filter((x) => x.recipe_id === id)
-      .map((x) => x.position),
-  );
-  if (!Number.isInteger(first))
-    return toast("Select a recipe with library ingredients");
-  ops.push({
-    table: "recipe_ingredients",
-    next: rows.map((v, i) => ({
-      recipe_id,
-      position: first + i,
-      ingredient_id: v.ingredientId,
-      quantity: v.quantity,
-    })),
-  });
-  if (await synchronize(ops)) closeSheet();
+  const instructions =
+    RD[id].instructions?.trim() || prompt("Instructions")?.trim();
+  if (!instructions || rows.some((x) => x.quantity <= 0))
+    return toast("Provide instructions and positive amounts");
+  if (await synchronize([recipeCopy(editor, name, instructions)])) closeSheet();
 }
 $("sheet").addEventListener("close", () => {
   if (refreshPending) refresh();
@@ -329,6 +330,7 @@ async function editLibraryRecipe() {
     if (
       old.manual_nutrition ||
       !rows.length ||
+      rows.some((v) => v.quantity <= 0) ||
       rows.some((v) => v.ingredientId === "custom")
     )
       return toast("Use library ingredients to edit a recipe");
