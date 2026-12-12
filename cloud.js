@@ -213,7 +213,19 @@ async function synchronize(ops = null) {
               ...call.args,
               p_request_id: id,
             });
-            if (error) throw error;
+            if (error) {
+              // v0.3.3 can fail before inserting because a local PL/pgSQL
+              // variable shadows mealapp_logs.payload. Only retry this rollback.
+              if (token !== generation || !isPayloadAmbiguity(call, error))
+                throw error;
+              await writeRow(client, uid, {
+                ...op,
+                next: {
+                  ...op.next,
+                  payload: { ...op.next.payload, request_id: id },
+                },
+              });
+            }
           } else
             await writeRow(client, uid, { ...op, next: { ...op.next, id } });
         } else await writeRow(client, uid, op);

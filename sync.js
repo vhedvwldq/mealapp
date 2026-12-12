@@ -336,3 +336,11 @@ function recipeCopy(editor, name, instructions) {
     },
   };
 }
+
+function isPayloadAmbiguity(call, error) {
+  return (
+    call.rpc === "mealapp_log_recipe_v033" &&
+    error.code === "42702" &&
+    /\bpayload\b/i.test(error.message)
+  );
+}

@@ -65,6 +65,7 @@ for rows in data.values():
 
 
 save_ids = []
+log_errors = []
 requests = []
 from urllib.parse import urlsplit, parse_qs
 
@@ -114,6 +115,8 @@ def api(route):
             )
         return route.fulfill(json={"recipe": {"id": rid}})
     if table == "log_recipe_v033":
+        if log_errors:
+            return route.fulfill(status=400, json=log_errors.pop())
         args = req.post_data_json
         assert args["p_meal_type"] == "breakfast" and args["p_portions"] == 1
         snap = dict(kcal=150, protein=5, carbs=27, fat=2)
@@ -138,6 +141,12 @@ def api(route):
         assert "user_id=eq." + uid in req.url
     if req.method == "POST":
         row = req.post_data_json
+        if table == "logs":
+            assert row["user_id"] == uid and row["payload"]["request_id"]
+            if rows:
+                return route.fulfill(
+                    status=409, json={"code": "23505", "message": "occupied"}
+                )
         rows.append(row)
         return route.fulfill(json=[row], status=201)
     if req.method in ("DELETE", "PATCH"):
@@ -198,12 +207,38 @@ p.reload()
 p.wait_for_function("!!db && !busy")
 assert p.evaluate("!problem")
 assert p.evaluate("!!logs(current)[0]._snapshot")
+assert p.locator(".meal .name").first.inner_text() == "Example"
+assert "150 kcal" in p.locator(".meal small").first.inner_text()
+assert "Logged:" not in p.locator(".meal").first.inner_text()
 for name in ["Week", "Shop", "Recipes", "Today", "More"]:
     p.evaluate('go("' + name + '")')
 p.evaluate("toggleLog(0)")
 # If a second writer has corrected the log, the stale removal must fail.
 assert not data["logs"]
+p.evaluate("go('Today')")
+assert p.locator(".meal .name").first.inner_text() == p.evaluate(
+    "displayName(plan(current)[0])"
+)
+log_errors.append(dict(code="42501", message="permission denied"))
 p.evaluate("toggleLog(0)")
+assert not data["logs"] and p.evaluate("problem.includes('permission denied')")
+p.evaluate("refresh()")
+ambiguous = dict(code="42702", message='column reference "payload" is ambiguous')
+log_errors.append(ambiguous)
+p.evaluate("toggleLog(0)")
+assert len(data["logs"]) == 1 and p.evaluate("!problem")
+assert data["logs"][0]["payload"]["id"] == p.evaluate("plan(current)[0].id")
+assert data["logs"][0]["nutrition_snapshot"] == p.evaluate(
+    "macros(value(plan(current)[0]))"
+)
+# Another writer fills the slot during the fallback.
+occupied = data["logs"][0]
+p.evaluate("toggleLog(0)")
+data["logs"].append(occupied)
+log_errors.append(ambiguous)
+p.evaluate("toggleLog(0)")
+assert data["logs"] == [occupied] and p.evaluate("problem.includes('Conflict')")
+p.evaluate("refresh()")
 data["logs"][0]["nutrition_snapshot"]["kcal"] = 678
 p.evaluate("toggleLog(0)")
 assert p.evaluate("problem.includes('Conflict')") and len(data["logs"]) == 1
@@ -247,6 +282,15 @@ p.evaluate('openRecipe("B1",2)')
 p.evaluate("saveBatch()")
 assert len(save_ids) == 2 and save_ids[0] == save_ids[1]
 assert p.evaluate("id=>same(defaultRows(id),defaultRows('B1'))", "R-" + save_ids[1])
+p.evaluate("go('Recipes')")
+assert p.evaluate(
+    "Array.from(document.querySelectorAll('#recipeList .tag')).every(el=>/^[BLSD]$/.test(el.textContent))"
+)
+assert (
+    p.locator(".recipe").filter(has_text="Test copy").locator(".tag").inner_text()
+    == "B"
+)
+assert p.evaluate("recipeCode('L1')==='L'")
 with p.expect_download() as download:
     p.evaluate("exportData()")
 exported = json.load(open(download.value.path()))

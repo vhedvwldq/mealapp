@@ -62,9 +62,9 @@ with tempfile.TemporaryDirectory() as directory, sync_playwright() as pw:
     )
     page.reload()
     page.wait_for_selector("#email")
-    assert page.evaluate("caches.keys()") == ["mealplan-v040-r2"]
+    assert page.evaluate("caches.keys()") == ["mealplan-v040-r3"]
     paths = page.evaluate(
-        "async()=> (await (await caches.open('mealplan-v040-r2')).keys()).map(r=>new URL(r.url).pathname)"
+        "async()=> (await (await caches.open('mealplan-v040-r3')).keys()).map(r=>new URL(r.url).pathname)"
     )
     assert set(paths) == {
         "/",
