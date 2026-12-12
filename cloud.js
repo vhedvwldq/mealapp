@@ -2,6 +2,9 @@ const client = supabase.createClient(
   "https://fwhgyfonzeqgwtdlspjs.supabase.co",
   "sb_publishable_ceKq-nptTh3SAoEtVOgiqg_v3iPjEh6",
   {
+    global: {
+      fetch: (url, init) => fetch(url, { ...init, cache: "no-store" }),
+    },
     auth: {
       persistSession: true,
       autoRefreshToken: true,
@@ -92,6 +95,13 @@ function sessionChanged(event, session) {
   RD = {};
   I = {};
   E = {};
+  office = [];
+  filter = "All";
+  clearTimeout(timer);
+  $("toast").textContent = "";
+  $("toast").classList.add("hidden");
+  current = new Date();
+  current.setHours(12, 0, 0, 0);
   baseline = [];
   targets = {};
   defaultTargets = {};
@@ -180,6 +190,12 @@ async function synchronize(ops = null) {
     requireData(navigator.onLine, "Offline. No edits queued.");
     if (ops) {
       requireData(!problem && db, "Sync before editing.");
+      requireData(
+        ops.every(
+          (op) => !["recipes", "recipe_ingredients"].includes(op.table),
+        ),
+        "Save a new recipe copy instead.",
+      );
       for (const op of ops) {
         requireData(token === generation, "Session changed");
         sent = true;
@@ -304,8 +320,12 @@ $("sheet").addEventListener("close", () => {
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) refresh();
 });
+// Do not restore a previous account's rendered page from the back/forward cache.
+window.addEventListener("pagehide", (e) => {
+  if (e.persisted) document.body.hidden = true;
+});
 window.addEventListener("pageshow", (e) => {
-  if (e.persisted) refresh();
+  if (e.persisted) location.reload();
 });
 window.addEventListener("online", refresh);
 window.addEventListener("offline", () => {
@@ -315,51 +335,3 @@ window.addEventListener("offline", () => {
   }
 });
 client.auth.onAuthStateChange(sessionChanged);
-
-async function editLibraryRecipe() {
-  const { id, rows } = editor;
-  const old = db.recipes.find((x) => x.id === id);
-  const name = prompt("Recipe name", old.name)?.trim();
-  if (!name) return;
-  const instructions = prompt("Instructions", old.instructions || "");
-  if (instructions === null) return;
-  const ops = [];
-  if (name !== old.name || instructions !== (old.instructions || ""))
-    ops.push({ table: "recipes", old, next: { name, instructions } });
-  if (!same(rows, defaultRows(id))) {
-    if (
-      old.manual_nutrition ||
-      !rows.length ||
-      rows.some((v) => v.quantity <= 0) ||
-      rows.some((v) => v.ingredientId === "custom")
-    )
-      return toast("Use library ingredients to edit a recipe");
-    if (
-      !confirm(
-        "Save ingredient edits per serving for all future uses? Historical totals stay fixed.",
-      )
-    )
-      return;
-    const parts = db.recipe_ingredients
-      .filter((x) => x.recipe_id === id)
-      .sort((a, b) => a.position - b.position);
-    let position = parts.at(-1).position;
-    rows.forEach((v, i) => {
-      const part = parts[i];
-      if (!same(v, RD[id].ingredients[i]))
-        ops.push({
-          table: "recipe_ingredients",
-          old: part,
-          next: {
-            recipe_id: id,
-            position: part?.position ?? ++position,
-            quantity: v.quantity * old.servings,
-            ingredient_id: v.ingredientId,
-          },
-        });
-    });
-    for (const part of parts.slice(rows.length))
-      ops.push({ table: "recipe_ingredients", old: part, next: null });
-  }
-  if (!ops.length || (await synchronize(ops))) closeSheet();
-}

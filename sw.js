@@ -1,4 +1,4 @@
-const CACHE = "mealplan-v040";
+const CACHE = "mealplan-v040-r2";
 const ASSETS = [
   "./",
   "./index.html",
@@ -36,27 +36,17 @@ self.addEventListener("activate", (e) =>
       .then(() => self.clients.claim()),
   ),
 );
-self.addEventListener("fetch", (e) => {
-  if (
-    e.request.method !== "GET" ||
-    !e.request.url.startsWith(self.registration.scope)
-  )
-    return;
-  e.respondWith(
-    fetch(e.request)
-      .then((r) => {
-        if (r.ok) {
-          let copy = r.clone();
-          caches.open(CACHE).then((c) => c.put(e.request, copy));
-        }
-        return r;
-      })
-      .catch(
-        async () =>
-          (await caches.match(e.request)) ||
-          (e.request.mode === "navigate"
-            ? await caches.match("./index.html")
-            : Response.error()),
-      ),
+// Keep this release's HTML and scripts together until the next install succeeds.
+// Never put arbitrary navigations, OAuth responses or account data in Cache Storage.
+const shell = new Set(
+  ASSETS.map((path) => new URL(path, self.registration.scope).href),
+);
+self.addEventListener("fetch", (event) => {
+  const request = event.request;
+  if (request.method !== "GET" || !shell.has(request.url)) return;
+  event.respondWith(
+    caches
+      .open(CACHE)
+      .then(async (cache) => (await cache.match(request)) || fetch(request)),
   );
 });

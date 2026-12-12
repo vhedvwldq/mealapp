@@ -65,6 +65,10 @@ for rows in data.values():
 
 
 save_ids = []
+requests = []
+from urllib.parse import urlsplit, parse_qs
+
+data["aux_state"] = [dict(user_id=uid, revision=1, payload={"favorites": ["D1"]})]
 
 
 def api(route):
@@ -80,6 +84,7 @@ def api(route):
             )
         )
     assert req.headers["authorization"] == "Bearer " + jwt
+    requests.append(req.method)
     table = req.url.split("?")[0].split("mealapp_")[-1]
     if table == "save_recipe_v033":
         args = req.post_data_json
@@ -135,6 +140,16 @@ def api(route):
         row = req.post_data_json
         rows.append(row)
         return route.fulfill(json=[row], status=201)
+    if req.method in ("DELETE", "PATCH"):
+        query = parse_qs(urlsplit(req.url).query)
+        original = rows[0]
+        for k, v in original.items():
+            check = query[k][0]
+            if isinstance(v, dict):
+                if json.loads(check[3:]) != v:
+                    return route.fulfill(json=[])
+            elif check != "eq." + str(v):
+                return route.fulfill(json=[])
     if req.method == "DELETE":
         return route.fulfill(json=[rows.pop()])
     assert req.method == "GET"
@@ -158,10 +173,19 @@ p.fill("#email", "mock@example.org")
 p.fill("#password", str(uuid.uuid4()))
 p.click('button:has-text("Sign in")')
 p.wait_for_function("!!db && !busy")
-assert p.evaluate("!state.favorites.length")
+assert p.evaluate("state.favorites.join() === 'D1'")
+assert requests == ["GET"] * 9
+assert p.evaluate("localStorage.getItem('mealplan-v1')") == backup
+# Another writer changes the same row without bumping revision.
+data["aux_state"][0]["payload"]["favorites"] = ["B1", "D1"]
+p.evaluate("favorite('S1')")
+assert p.evaluate("problem.includes('Conflict')")
+assert data["aux_state"][0]["payload"]["favorites"] == ["B1", "D1"]
+p.evaluate("refresh()")
+assert p.evaluate("state.favorites.join()==='B1,D1'")
 assert p.evaluate("!problem")
 assert p.evaluate("!!db")
-assert all(not data[t] for t in ["logs", "extras", "plans", "aux_state"])
+assert all(not data[t] for t in ["logs", "extras", "plans"])
 p.context.set_offline(True)
 p.wait_for_function("!navigator.onLine")
 p.evaluate("toggleLog(0)")
@@ -177,7 +201,14 @@ assert p.evaluate("!!logs(current)[0]._snapshot")
 for name in ["Week", "Shop", "Recipes", "Today", "More"]:
     p.evaluate('go("' + name + '")')
 p.evaluate("toggleLog(0)")
+# If a second writer has corrected the log, the stale removal must fail.
 assert not data["logs"]
+p.evaluate("toggleLog(0)")
+data["logs"][0]["nutrition_snapshot"]["kcal"] = 678
+p.evaluate("toggleLog(0)")
+assert p.evaluate("problem.includes('Conflict')") and len(data["logs"]) == 1
+p.evaluate("refresh()")
+assert p.evaluate("value(logs(current)[0]).k===678")
 # A second writer adds a recipe and an ingredient while the editor is open.
 p.evaluate('openRecipe("B1")')
 data["ingredients"].append(
@@ -200,6 +231,12 @@ p.wait_for_function("!!R.external_recipe && !!I.external && !busy")
 data["ingredients"][-1]["name"] = "External update"
 p.evaluate("refresh()")
 assert p.evaluate("I.external.name==='External update'")
+assert p.evaluate("I.external && RD.X_external && E.X_external")
+assert p.evaluate(
+    "value({id:'external_recipe',servings:3}).k===3*value({id:'external_recipe',servings:1}).k"
+)
+assert p.evaluate("value(logs(current)[0]).k===678")
+assert p.evaluate("typeof editLibraryRecipe==='undefined'")
 p.on("dialog", lambda dialog: dialog.accept("Test copy"))
 p.evaluate('openRecipe("B1",2)')
 p.evaluate("saveBatch()")
@@ -217,6 +254,49 @@ assert uid not in json.dumps(exported) and jwt not in json.dumps(exported)
 p.evaluate("logout()")
 p.wait_for_selector("#email")
 assert p.evaluate("localStorage.getItem('mealplan-v1')") == backup
+assert p.evaluate(
+    "!account&&!db&&!committed&&!editor&&!Object.keys(I).length&&!state.favorites.length"
+)
+assert "External update" not in p.content()
+assert p.evaluate("!JSON.stringify(localStorage).includes('External update')")
+assert p.evaluate("!JSON.stringify(localStorage).includes('sb-')")
+# Sign in as an unrelated owner with only the seeded catalog.
+uid = str(uuid.uuid4())
+jwt = (
+    token({"alg": "HS256"})
+    + "."
+    + token({"sub": uid, "exp": int(time.time() + 3600)})
+    + "."
+    + token("mock2")
+)
+data["logs"] = []
+data["aux_state"] = []
+data["ingredients"].pop()
+data["recipes"] = [
+    r
+    for r in data["recipes"]
+    if r["id"] != "external_recipe" and not r["id"].startswith("R-")
+]
+data["recipe_ingredients"] = [
+    x
+    for x in data["recipe_ingredients"]
+    if x["recipe_id"] in {r["id"] for r in data["recipes"]}
+]
+for rows in data.values():
+    for row in rows:
+        row["user_id"] = uid
+requests.clear()
+p.fill("#email", "second@example.org")
+p.fill("#password", str(uuid.uuid4()))
+p.click('button:has-text("Sign in")')
+p.wait_for_function("!!db && !busy")
+assert requests == ["GET"] * 9
+assert p.evaluate(
+    "!I.external&&!R.external_recipe&&!state.favorites.length&&!Object.keys(state.logs).length"
+)
+assert p.evaluate("localStorage.getItem('mealplan-v1')") == backup
+p.evaluate("logout()")
+p.wait_for_selector("#email")
 p.evaluate("openLocal()")
 assert p.evaluate("state.favorites.includes('B1')")
 p.evaluate("data=>restoreLocal(data)", exported["data"])

@@ -6,7 +6,7 @@ The static PWA uses the Supabase JavaScript client with the signed-in user's ses
 
 - Sign in with an existing email and password. More shows the current account, sync time, manual refresh, sign-out and ingredient management. New accounts need seeded defaults and library rows.
 - Launch, sign-in, resume, reconnect and Sync now read the nine user-scoped tables. An open editor delays background refresh until it closes. The app reads paginated data after a save as well. This can take time on large accounts.
-- Open a recipe to edit the library or save a copy. Batch ingredient quantities are divided by servings for the app's per-serving editor. Cooking more portions does not change the stored yield. Use library ingredients for reusable batches. Manual meals can still be saved from the meal editor.
+- Open an ingredient recipe and choose Save as new recipe to store a variation. In-place library recipe edits are disabled until there is an atomic edit function. Batch ingredient quantities are divided by servings for the app's per-serving editor. Cooking more portions does not change the stored yield. Use library ingredients for reusable batches. Manual meals can still be saved from the meal editor.
 - The old mealplan-v1 backup remains separate. Sign out and choose Open local backup only to access it. Local edits stay local. Export JSON includes the current catalog when signed in. Imports require local mode and confirmation. Store exports privately.
 - Cloud state stays in memory. Offline edits fail and revert. After a network error or conflict, sync and inspect the changed entries before retrying. A cold start needs connectivity for cloud data.
 
@@ -19,7 +19,7 @@ Reviewed against the SQL references and synthetic fixtures in `docs/cloud_refere
 - Plans and logs are independent. An absent log stays empty. Categories come from the recipe row. The app uses mealapp_save_recipe_v033 to create ingredient recipes with batch quantities and mealapp_log_recipe_v033 to log unmodified catalog recipes in empty slots. The server returns custom entries with total nutrition and a batch snapshot. Explicit corrections preserve request IDs and recipe details. Manual meals, edited portions with ingredient overrides and existing log corrections use direct row writes.
 - This release adopts preferences.targetOverrides (null or complete targets) and auxiliary favorites, shopping, prep and savedMeals. These fields are conventions for initially empty objects. Unknown keys are retained. Manual templates use auxiliary savedMeals only. A normalized recipe with the same ID takes precedence without deleting the auxiliary record. Office overrides live in days.
 - Matching manual retries of uncertain recipe requests and extra inserts reuse their UUID in the same session until a sync observes the record. Nothing is replayed automatically. Check the cloud after an interrupted request before repeating it, particularly after a reload.
-- New batch recipes are atomic. Edits to existing recipes, and saves that change a template and a meal, can span multiple requests and partially succeed. Refresh before retrying. Concurrent downloads do not provide a single database snapshot. The original recipe creation RPC labels its source as chatgpt even when invoked by the PWA.
+- New batch recipes are atomic. Saving a manual template and a meal uses two writes. If the meal conflicts, the template may remain saved. Refresh before retrying. Concurrent downloads do not provide a single database snapshot. The original recipe creation RPC labels its source as chatgpt even when invoked by the PWA.
 - Verify live function availability, owner policies, concurrent MCP edits and large rows. PostgREST comparison filters include original values in request URLs. Protect request logs. Very large filters can exceed gateway limits and fail the save.
 
 ## Verification
@@ -28,11 +28,27 @@ From the repository root run `node --test tests/sync.test.cjs` with Node 22 or n
 
 For the browser test, run `python -m http.server 8041 --bind 127.0.0.1` and then `python tests/browser.py` in another terminal with Python Playwright and /usr/bin/chromium installed. The 390 × 844 Chromium test passed with mocked Supabase endpoints, including sign-in, authenticated requests, reload, offline rollback, adding and removing a log, recipe creation with a simulated failure and explicit retry, navigation, deferred resume, manual refresh, backup isolation, export, local restore and sign-out. No live database writes or physical iPhone tests were performed.
 
+Run `python tests/upgrade.py` with the full Git history. The test serves v0.2.4 from commit `5739b8f`, switches to the review build at the same origin and checks worker activation, offline startup, cache contents and local backup retention. It passed in Chromium with an iPhone 13 profile. Real iOS WebKit testing is still required. The browser suite also checks two accounts, read-only initial synchronization and conflicting edits and deletions from a simulated second writer. An independent MCP client must enforce its own concurrency checks. Owner RLS alone does not protect against a different client issuing blind writes.
+
+## Preview before merging
+
+Use a clean directory and a separate browser profile on a trusted computer.
+
+```sh
+git clone --branch feature/v0.4.0-supabase https://github.com/vhedvwldq/mealapp.git mealapp-review
+cd mealapp-review
+python3 -m http.server 8041 --bind 127.0.0.1
+```
+
+Visit http://127.0.0.1:8041/ and sign in. No build or database setup is required. This targets your real Supabase project. Sync now only reads app tables. Changes such as favorites, office toggles and checklists write immediately. Check history, recipe scaling, targets and More → Sync now before making edits. Sign out and stop the server with Ctrl+C. The signed-out local backup option accesses browser-local data and is not an account-protected vault. Use separate profiles on shared devices.
+
+For an iPhone upgrade rehearsal use a private, separate HTTPS origin. Serve the static files from commit `5739b8f` there first. In Safari choose Share → Add to Home Screen, open the installed app and favorite a sample recipe. Replace the preview files at exactly the same URL with the review branch, including the vendor directory and worker. Reopen online, close fully and relaunch. Check More for 0.4.0, the local favorite in local mode, sign-in, foreground sync and sign-out. A new origin cannot upgrade the production installation.
+
 ## Deployment after approval
 
 1. Use a separate HTTPS preview origin for review. Check email/password login and RLS with a test account. Verify defaults, targets, historical totals and a recipe created through MCP. Confirm a concurrent edit produces a visible conflict.
 2. Export the old backup. Once reviewed, publish the static files together at the existing GitHub Pages path, including sync.js, cloud.js, vendor and sw.js. No build step is needed. vendor/supabase.js is the UMD distribution from @supabase/supabase-js 2.120.0 with its MIT license.
-3. Reopen online and verify More shows 0.4.0. Check the mealplan-v040 cache, Home Screen launch, resume, sign-out, and offline failures on iPhone. The manifest, icons and OAuth consent page are unchanged.
+3. Reopen online and verify More shows 0.4.0. Check the mealplan-v040-r2 cache, Home Screen launch, resume, sign-out, and offline failures on iPhone. The manifest, icons and OAuth consent page are unchanged.
 
 ---
 
