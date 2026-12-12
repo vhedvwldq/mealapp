@@ -1,0 +1,493 @@
+{
+  "_note": "Entirely synthetic examples for mapping tests only. Not production data or an import script. preferences and populated aux payload are proposed conventions; existing seed is empty.",
+  "mealapp_ingredients": [
+    {
+      "user_id": "00000000-0000-4000-8000-000000000001",
+      "id": "fixture_grain",
+      "name": "Example grain",
+      "basis_quantity": 100,
+      "unit": "g",
+      "kcal": 150,
+      "protein": 5,
+      "carbs": 27,
+      "fat": 2,
+      "metadata": {
+        "source": "estimate",
+        "notes": "Synthetic example"
+      }
+    }
+  ],
+  "mealapp_recipes": [
+    {
+      "user_id": "00000000-0000-4000-8000-000000000001",
+      "id": "R-00000000-0000-4000-8000-000000000002",
+      "name": "Example grain bowl",
+      "category": "lunch",
+      "servings": 2,
+      "instructions": "Cook grain.",
+      "manual_nutrition": null,
+      "metadata": {
+        "source": "chatgpt",
+        "creation_request": {
+          "name": "Example grain bowl",
+          "category": "lunch",
+          "servings": 2,
+          "instructions": "Cook grain.",
+          "items": [
+            {
+              "ingredient_id": "fixture_grain",
+              "quantity": 200,
+              "unit": "g"
+            }
+          ],
+          "log_date": null,
+          "meal_type": null,
+          "portions": null
+        }
+      }
+    },
+    {
+      "user_id": "00000000-0000-4000-8000-000000000001",
+      "id": "B1",
+      "name": "Example breakfast",
+      "category": "breakfast",
+      "servings": 1,
+      "instructions": "Prepare example grain.",
+      "metadata": {},
+      "manual_nutrition": null
+    },
+    {
+      "user_id": "00000000-0000-4000-8000-000000000001",
+      "id": "D1",
+      "name": "Example dinner",
+      "category": "dinner",
+      "servings": 1,
+      "instructions": "Prepare example grain.",
+      "metadata": {},
+      "manual_nutrition": null
+    },
+    {
+      "user_id": "00000000-0000-4000-8000-000000000001",
+      "id": "S1",
+      "name": "Example snack",
+      "category": "snack",
+      "servings": 1,
+      "instructions": "Prepare example grain.",
+      "metadata": {},
+      "manual_nutrition": null
+    }
+  ],
+  "mealapp_recipe_ingredients": [
+    {
+      "user_id": "00000000-0000-4000-8000-000000000001",
+      "recipe_id": "R-00000000-0000-4000-8000-000000000002",
+      "position": 0,
+      "ingredient_id": "fixture_grain",
+      "quantity": 200
+    },
+    {
+      "user_id": "00000000-0000-4000-8000-000000000001",
+      "recipe_id": "B1",
+      "position": 0,
+      "ingredient_id": "fixture_grain",
+      "quantity": 100
+    },
+    {
+      "user_id": "00000000-0000-4000-8000-000000000001",
+      "recipe_id": "D1",
+      "position": 0,
+      "ingredient_id": "fixture_grain",
+      "quantity": 100
+    },
+    {
+      "user_id": "00000000-0000-4000-8000-000000000001",
+      "recipe_id": "S1",
+      "position": 0,
+      "ingredient_id": "fixture_grain",
+      "quantity": 100
+    }
+  ],
+  "mealapp_plans": [
+    {
+      "user_id": "00000000-0000-4000-8000-000000000001",
+      "revision": 1,
+      "updated_at": "2099-01-05T12:00:00Z",
+      "meal_date": "2099-01-05",
+      "meal_type": "lunch",
+      "payload": {
+        "id": "R-00000000-0000-4000-8000-000000000002",
+        "servings": 1
+      }
+    },
+    {
+      "user_id": "00000000-0000-4000-8000-000000000001",
+      "revision": 1,
+      "updated_at": "2099-01-05T12:00:00Z",
+      "meal_date": "2099-01-05",
+      "meal_type": "dinner",
+      "payload": {
+        "id": "D1",
+        "servings": 1.5,
+        "ingredients": [
+          {
+            "ingredientId": "fixture_grain",
+            "quantity": 80,
+            "unit": "g"
+          },
+          {
+            "ingredientId": "custom",
+            "quantity": 1,
+            "unit": "amount",
+            "name": "Example dressing",
+            "nutrition": {
+              "kcal": 45,
+              "protein": 0,
+              "carbs": 0,
+              "fat": 5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "user_id": "00000000-0000-4000-8000-000000000001",
+      "revision": 1,
+      "updated_at": "2099-01-05T12:00:00Z",
+      "meal_date": "2099-01-05",
+      "meal_type": "snack",
+      "payload": {
+        "id": "custom",
+        "servings": 1,
+        "name": "Example planned snack",
+        "nutrition": {
+          "kcal": 90,
+          "protein": 2,
+          "carbs": 16,
+          "fat": 2
+        }
+      }
+    }
+  ],
+  "mealapp_logs": [
+    {
+      "user_id": "00000000-0000-4000-8000-000000000001",
+      "revision": 1,
+      "updated_at": "2099-01-05T12:00:00Z",
+      "meal_date": "2099-01-05",
+      "meal_type": "breakfast",
+      "payload": {
+        "id": "B1",
+        "servings": 1,
+        "ingredients": [
+          {
+            "ingredientId": "fixture_grain",
+            "quantity": 100,
+            "unit": "g"
+          }
+        ]
+      },
+      "nutrition_snapshot": {
+        "kcal": 150,
+        "protein": 5,
+        "carbs": 27,
+        "fat": 2
+      }
+    },
+    {
+      "user_id": "00000000-0000-4000-8000-000000000001",
+      "revision": 1,
+      "updated_at": "2099-01-05T12:00:00Z",
+      "meal_date": "2099-01-05",
+      "meal_type": "lunch",
+      "payload": {
+        "id": "custom",
+        "servings": 1,
+        "name": "Example grain bowl",
+        "nutrition": {
+          "kcal": 150,
+          "protein": 5,
+          "carbs": 27,
+          "fat": 2
+        },
+        "recipe_id": "R-00000000-0000-4000-8000-000000000002",
+        "recipe_portions": 1,
+        "recipe_ingredients": [
+          {
+            "ingredient_id": "fixture_grain",
+            "quantity": 200,
+            "unit": "g",
+            "name": "Example grain"
+          }
+        ],
+        "recipe_batch_servings": 2,
+        "request_id": "00000000-0000-4000-8000-000000000003",
+        "recipe_log_request": {
+          "recipe_id": "R-00000000-0000-4000-8000-000000000002",
+          "date": "2099-01-05",
+          "meal_type": "lunch",
+          "portions": 1
+        }
+      },
+      "nutrition_snapshot": {
+        "kcal": 150,
+        "protein": 5,
+        "carbs": 27,
+        "fat": 2
+      }
+    },
+    {
+      "user_id": "00000000-0000-4000-8000-000000000001",
+      "revision": 1,
+      "updated_at": "2099-01-05T12:00:00Z",
+      "meal_date": "2099-01-05",
+      "meal_type": "dinner",
+      "payload": {
+        "id": "custom",
+        "servings": 1,
+        "name": "Example manual meal",
+        "nutrition": {
+          "kcal": 400,
+          "protein": 20,
+          "carbs": 53,
+          "fat": 12
+        },
+        "request_id": "00000000-0000-4000-8000-000000000005"
+      },
+      "nutrition_snapshot": {
+        "kcal": 400,
+        "protein": 20,
+        "carbs": 53,
+        "fat": 12
+      }
+    }
+  ],
+  "mealapp_extras": [
+    {
+      "user_id": "00000000-0000-4000-8000-000000000001",
+      "revision": 1,
+      "updated_at": "2099-01-05T12:00:00Z",
+      "id": "00000000-0000-4000-8000-000000000004",
+      "meal_date": "2099-01-05",
+      "payload": {
+        "id": "custom",
+        "servings": 1,
+        "name": "Example beverage",
+        "nutrition": {
+          "kcal": 90,
+          "protein": 2,
+          "carbs": 16,
+          "fat": 2
+        }
+      },
+      "nutrition_snapshot": {
+        "kcal": 90,
+        "protein": 2,
+        "carbs": 16,
+        "fat": 2
+      }
+    },
+    {
+      "user_id": "00000000-0000-4000-8000-000000000001",
+      "revision": 1,
+      "updated_at": "2099-01-05T12:00:00Z",
+      "id": "00000000-0000-4000-8000-000000000006",
+      "meal_date": "2099-01-05",
+      "payload": {
+        "id": "X_fixture_grain",
+        "servings": 1,
+        "ingredients": [
+          {
+            "ingredientId": "fixture_grain",
+            "quantity": 50,
+            "unit": "g"
+          }
+        ]
+      },
+      "nutrition_snapshot": {
+        "kcal": 75,
+        "protein": 2.5,
+        "carbs": 13.5,
+        "fat": 1
+      }
+    }
+  ],
+  "mealapp_days": [
+    {
+      "user_id": "00000000-0000-4000-8000-000000000001",
+      "revision": 1,
+      "updated_at": "2099-01-05T12:00:00Z",
+      "meal_date": "2099-01-05",
+      "office": false
+    }
+  ],
+  "mealapp_settings": [
+    {
+      "user_id": "00000000-0000-4000-8000-000000000001",
+      "revision": 1,
+      "updated_at": "2099-01-05T12:00:00Z",
+      "defaults": {
+        "schemaVersion": 1,
+        "targets": {
+          "kcalMin": 1800,
+          "kcalAverage": 1900,
+          "kcalMax": 2000,
+          "proteinMin": 100,
+          "proteinTarget": 110,
+          "proteinMax": 120,
+          "carbsMin": 180,
+          "carbsTarget": 220,
+          "carbsMax": 260,
+          "fatMin": 45,
+          "fatTarget": 55,
+          "fatMax": 65,
+          "estimatedMaintenanceKcal": 2200
+        },
+        "weeklyPlan": [
+          {
+            "day": "Monday",
+            "office": false,
+            "meals": {
+              "breakfast": "B1",
+              "lunch": "R-00000000-0000-4000-8000-000000000002",
+              "snack": "S1",
+              "dinner": "D1"
+            }
+          },
+          {
+            "day": "Tuesday",
+            "office": false,
+            "meals": {
+              "breakfast": "B1",
+              "lunch": "R-00000000-0000-4000-8000-000000000002",
+              "snack": "S1",
+              "dinner": "D1"
+            }
+          },
+          {
+            "day": "Wednesday",
+            "office": false,
+            "meals": {
+              "breakfast": "B1",
+              "lunch": "R-00000000-0000-4000-8000-000000000002",
+              "snack": "S1",
+              "dinner": "D1"
+            }
+          },
+          {
+            "day": "Thursday",
+            "office": false,
+            "meals": {
+              "breakfast": "B1",
+              "lunch": "R-00000000-0000-4000-8000-000000000002",
+              "snack": "S1",
+              "dinner": "D1"
+            }
+          },
+          {
+            "day": "Friday",
+            "office": false,
+            "meals": {
+              "breakfast": "B1",
+              "lunch": "R-00000000-0000-4000-8000-000000000002",
+              "snack": "S1",
+              "dinner": "D1"
+            }
+          },
+          {
+            "day": "Saturday",
+            "office": false,
+            "meals": {
+              "breakfast": "B1",
+              "lunch": "R-00000000-0000-4000-8000-000000000002",
+              "snack": "S1",
+              "dinner": "D1"
+            }
+          },
+          {
+            "day": "Sunday",
+            "office": false,
+            "meals": {
+              "breakfast": "B1",
+              "lunch": "R-00000000-0000-4000-8000-000000000002",
+              "snack": "S1",
+              "dinner": "D1"
+            }
+          }
+        ],
+        "optionalAdditions": [
+          {
+            "ingredientId": "fixture_grain",
+            "quantity": 50,
+            "unit": "g"
+          }
+        ]
+      },
+      "preferences": {}
+    }
+  ],
+  "mealapp_aux_state": [
+    {
+      "user_id": "00000000-0000-4000-8000-000000000001",
+      "revision": 1,
+      "updated_at": "2099-01-05T12:00:00Z",
+      "payload": {}
+    }
+  ],
+  "proposed_populated_preferences": {
+    "targetOverrides": {
+      "kcalMin": 1800,
+      "kcalAverage": 1900,
+      "kcalMax": 2000,
+      "proteinMin": 100,
+      "proteinTarget": 110,
+      "proteinMax": 120,
+      "carbsMin": 180,
+      "carbsTarget": 220,
+      "carbsMax": 260,
+      "fatMin": 45,
+      "fatTarget": 55,
+      "fatMax": 65
+    }
+  },
+  "proposed_populated_aux_payload": {
+    "favorites": [
+      "R-00000000-0000-4000-8000-000000000002"
+    ],
+    "prep": {
+      "2099-01-05-0": true
+    },
+    "shopping": {
+      "2099-01-05": {
+        "Example grain|g|false": true
+      }
+    },
+    "savedMeals": {
+      "D_saved_example": {
+        "name": "Example saved manual meal",
+        "nutrition": {
+          "kcal": 400,
+          "protein": 20,
+          "carbs": 53,
+          "fat": 12
+        }
+      }
+    }
+  },
+  "additional_legacy_extra_payload_examples": [
+    {
+      "id": "E1",
+      "servings": 1
+    },
+    {
+      "id": "X_fixture_grain",
+      "servings": 1,
+      "ingredients": [
+        {
+          "ingredientId": "fixture_grain",
+          "quantity": 50,
+          "unit": "g"
+        }
+      ]
+    }
+  ]
+}
