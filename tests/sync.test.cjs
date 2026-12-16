@@ -187,3 +187,39 @@ test("recipe RPC maps batch amounts and only logs unmodified new servings", () =
     null,
   );
 });
+
+
+test("recipe rename is a partial edit using stable ID and exact original batch", () => {
+  const run=reference();
+  run(`const expected=recipeState(db,id); const edit={id,expected,name:'New title',instructions:expected.instructions,rows:defaultRows(id)}; const op=recipeEdit(edit)`);
+  assert.equal(run("op.rpc"), "mealapp_update_recipe");
+  assert.equal(run("op.args.p_recipe_id"), run("id"));
+  assert.equal(run("JSON.stringify(op.args.p_changes)"), '{"name":"New title"}');
+  assert.equal(run("op.args.p_expected.ingredients[0].quantity"), 200);
+  assert.equal(run("op.args.p_expected.servings"), 2);
+});
+test("recipe ingredient edits preserve yield, validate, avoid no-op and leave old logs unchanged", () => {
+  const run=reference();
+  run(`const expected=recipeState(db,id);const edit={id,expected,name:expected.name,instructions:expected.instructions,rows:defaultRows(id)};const beforeLogs=clone(db.logs)`);
+  assert.equal(run("recipeEdit(edit)"),null);
+  run("edit.rows[0].quantity=75;edit.instructions='Updated instructions';const op=recipeEdit(edit)");
+  assert.equal(run("op.args.p_changes.ingredients[0].quantity"),150);
+  assert.equal(run("op.args.p_changes.instructions"),"Updated instructions");
+  assert.equal(run("op.args.p_changes.servings"),undefined);
+  assert.equal(run("same(db.logs,beforeLogs)"),true);
+  assert.throws(()=>run("edit.rows[0].quantity=0;recipeEdit(edit)"),/positive quantities/);
+});
+
+test("recipe library renders edit controls, while prep remains a temporary batch", () => {
+  const run=reference();
+  run(`let rendered='';showSheet=html=>rendered=html;openRecipe(id)`);
+  assert.equal(run("editor.mode"),"recipe");
+  assert.equal(run("editor.servings"),2);
+  assert.equal(run("rendered.includes('id=\"recipeName\"')"),true);
+  assert.equal(run("rendered.includes('>Save recipe</button>')"),true);
+  run("editor.name='Draft name';renderEditor()");
+  assert.equal(run("rendered.includes('Draft name')"),true);
+  run("openRecipe(id,3)");
+  assert.equal(run("editor.mode"),"batch");
+  assert.equal(run("rendered.includes('>Save recipe</button>')"),false);
+});
