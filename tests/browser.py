@@ -114,6 +114,27 @@ def api(route):
                 )
             )
         return route.fulfill(json={"recipe": {"id": rid}})
+    if table == "update_recipe":
+        args = req.post_data_json
+        rid = args["p_recipe_id"]
+        r = next(x for x in data["recipes"] if x["id"] == rid)
+        current = {k:r[k] for k in ("name","category","servings","instructions")}
+        current["ingredients"] = [
+            dict(ingredient_id=x["ingredient_id"],quantity=x["quantity"],
+                 unit=next(i["unit"] for i in data["ingredients"] if i["id"]==x["ingredient_id"]))
+            for x in sorted(data["recipe_ingredients"],key=lambda x:x["position"]) if x["recipe_id"]==rid
+        ]
+        if current != args["p_expected"]:
+            return route.fulfill(status=409,json={"code":"40001","message":"Recipe changed since it was opened"})
+        changes = args["p_changes"]
+        for k,v in changes.items():
+            if k != "ingredients":
+                r[k]=v
+        if "ingredients" in changes:
+            data["recipe_ingredients"]=[x for x in data["recipe_ingredients"] if x["recipe_id"]!=rid]
+            for pos,x in enumerate(changes["ingredients"]):
+                data["recipe_ingredients"].append(dict(user_id=uid,recipe_id=rid,position=pos,ingredient_id=x["ingredient_id"],quantity=x["quantity"]))
+        return route.fulfill(json={"id":rid})
     if table == "log_recipe_v033":
         if log_errors:
             return route.fulfill(status=400, json=log_errors.pop())
@@ -291,6 +312,25 @@ assert (
     == "B"
 )
 assert p.evaluate("recipeCode('L1')==='L'")
+# Edit from the library, retain ID and old consumption, then reject a stale editor.
+p.evaluate('openRecipe("B1")')
+assert p.locator("#recipeName").count()==1
+p.locator("#recipeName").fill("Updated yogurt bowl")
+p.locator("#recipeInstructions").fill("Mix updated bowl.")
+p.locator(".qty input").first.fill("2")
+p.get_by_role("button",name="Save recipe",exact=True).click()
+p.wait_for_function("!busy && R.B1[0]==='Updated yogurt bowl'")
+assert p.evaluate("RD.B1.ingredients[0].quantity===2")
+assert p.evaluate("RD.B1.instructions==='Mix updated bowl.'")
+assert p.evaluate("value(logs(current)[0]).k===678")
+p.evaluate('openRecipe("B1")')
+p.locator("#recipeName").fill("Stale edit")
+next(r for r in data["recipes"] if r["id"]=="B1")["name"]="Other client renamed"
+p.get_by_role("button",name="Save recipe",exact=True).click()
+p.wait_for_function("!busy && problem.includes('Recipe changed')")
+p.evaluate("refresh()")
+assert p.evaluate("R.B1[0]==='Other client renamed'")
+
 with p.expect_download() as download:
     p.evaluate("exportData()")
 exported = json.load(open(download.value.path()))
@@ -350,3 +390,4 @@ b.close()
 pw.stop()
 
 print("passed")
+
