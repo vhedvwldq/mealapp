@@ -344,3 +344,43 @@ function isPayloadAmbiguity(call, error) {
     /\bpayload\b/i.test(error.message)
   );
 }
+
+
+// Capture exact stored batch quantities rather than reconstructed per-serving floats.
+function recipeState(db, id) {
+  const r = db.recipes.find(x => x.id === id && !x.manual_nutrition);
+  requireData(r, "Recipe is not an editable ingredient recipe");
+  return {
+    name: r.name, category: r.category, servings: r.servings,
+    instructions: r.instructions ?? null,
+    ingredients: db.recipe_ingredients.filter(x => x.recipe_id === id)
+      .sort((a,b) => a.position-b.position)
+      .map(x => ({ingredient_id:x.ingredient_id, quantity:x.quantity,
+        unit:db.ingredients.find(i => i.id === x.ingredient_id).unit})),
+  };
+}
+function recipeEdit(editor) {
+  const {id, expected, name, instructions, rows} = editor;
+  const clean = name.trim();
+  requireData(clean.length >= 1 && clean.length <= 200, "Enter a recipe name (1–200 characters)");
+  requireData(instructions.length <= 12000, "Instructions are too long");
+  requireData(rows.length >= 1 && rows.length <= 100 && rows.every(x =>
+    x.ingredientId !== "custom" && Object.hasOwn(I,x.ingredientId) &&
+    x.unit === I[x.ingredientId].nutritionBasis.unit && Number.isFinite(x.quantity) &&
+    x.quantity > 0 && x.quantity * expected.servings <= 100000),
+    "Use 1–100 library ingredients with positive quantities");
+  const changes = {};
+  if (clean !== expected.name) changes.name = clean;
+  if (instructions !== (expected.instructions ?? "")) changes.instructions = instructions;
+  if (!same(rows, defaultRows(id))) changes.ingredients = rows.map((x,i) => {
+    const original = expected.ingredients[i];
+    const unchanged = original && original.ingredient_id === x.ingredientId &&
+      original.unit === x.unit && original.quantity / expected.servings === x.quantity;
+    return {ingredient_id:x.ingredientId, unit:x.unit,
+      quantity:unchanged ? original.quantity : Number((x.quantity * expected.servings).toPrecision(12))};
+  });
+  return Object.keys(changes).length ? {
+    rpc:"mealapp_update_recipe",
+    args:{p_recipe_id:id,p_expected:expected,p_changes:changes},
+  } : null;
+}
