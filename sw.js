@@ -1,4 +1,4 @@
-const CACHE = "mealplan-v040-r3";
+const CACHE = "mealplan-v041-r1";
 const ASSETS = [
   "./",
   "./index.html",
@@ -50,3 +50,4 @@ self.addEventListener("fetch", (event) => {
       .then(async (cache) => (await cache.match(request)) || fetch(request)),
   );
 });
+
