@@ -1,4 +1,4 @@
-# MealPlan v0.4.0 · Supabase review build
+# MealPlan v0.4.1 · Recipe editing review build
 
 The static PWA uses the Supabase JavaScript client with the signed-in user's session and the project's publishable key. The client manages session persistence and refresh in browser storage. Use a trusted browser profile and origin. Sign out on shared devices. Supabase requests are outside the service worker's scope.
 
@@ -6,13 +6,13 @@ The static PWA uses the Supabase JavaScript client with the signed-in user's ses
 
 - Sign in with an existing email and password. More shows the current account, sync time, manual refresh, sign-out and ingredient management. New accounts need seeded defaults and library rows.
 - Launch, sign-in, resume, reconnect and Sync now read the nine user-scoped tables. An open editor delays background refresh until it closes. The app reads paginated data after a save as well. This can take time on large accounts.
-- Open an ingredient recipe and choose Save as new recipe to store a variation. In-place library recipe edits are disabled until there is an atomic edit function. Batch ingredient quantities are divided by servings for the app's per-serving editor. Cooking more portions does not change the stored yield. Use library ingredients for reusable batches. Manual meals can still be saved from the meal editor.
+- Open a cloud ingredient recipe from Recipes to edit its name, ingredients and preparation instructions. Save recipe changes the existing record; Save as new recipe creates a separate variation. The recipe editor shows amounts for its stored batch yield. Prep shortcuts still scale a temporary batch. Manual nutrition templates are not supported by the ingredient-recipe update RPC.
 - The old mealplan-v1 backup remains separate. Sign out and choose Open local backup only to access it. Local edits stay local. Export JSON includes the current catalog when signed in. Imports require local mode and confirmation. Store exports privately.
 - Cloud state stays in memory. Offline edits fail and revert. After a network error or conflict, sync and inspect the changed entries before retrying. A cold start needs connectivity for cloud data.
 
 ## Data and review considerations
 
-The two supplied CSVs define columns and indexes. No migration or policy changes are included. sync.js uses the supplied keys and compares original values on conditional updates and deletes, including unversioned library rows. Inserts use primary-key uniqueness. Updates increment revision and set updated_at where supplied. Empty results and duplicate insert errors stop the save. Historical calories and macros come from nutrition_snapshot. An explicit change to consumption takes a new snapshot.
+The two supplied CSVs define columns and indexes. The recipe edit migration below adds an authenticated RPC; no table schema or owner policy changes are included. sync.js uses the supplied keys and compares original values on conditional updates and deletes, including unversioned library rows. Inserts use primary-key uniqueness. Updates increment revision and set updated_at where supplied. Empty results and duplicate insert errors stop the save. Historical calories and macros come from nutrition_snapshot. An explicit change to consumption takes a new snapshot.
 
 Reviewed against the SQL references and synthetic fixtures in `docs/cloud_reference` at main commit `b075536`. These describe the original schema, owner policies and functions. They do not establish the current live configuration. No reference SQL or fixtures should be applied to production.
 
@@ -22,9 +22,16 @@ Reviewed against the SQL references and synthetic fixtures in `docs/cloud_refere
 - New batch recipes are atomic. Saving a manual template and a meal uses two writes. If the meal conflicts, the template may remain saved. Refresh before retrying. Concurrent downloads do not provide a single database snapshot. The original recipe creation RPC labels its source as chatgpt even when invoked by the PWA.
 - Verify live function availability, owner policies, concurrent MCP edits and large rows. PostgREST comparison filters include original values in request URLs. Protect request logs. Very large filters can exceed gateway limits and fail the save.
 
+## Recipe editing deployment (v0.4.1)
+
+1. Review and apply `supabase/migrations/20261216090000_update_recipe.sql` to a staging Supabase project first. It requires the existing v0.3.3 recipe functions and owner RLS. It updates the recipe and ingredient rows atomically, checks the original recipe against concurrent changes and never modifies meal logs, plans or favorites.
+2. Test with a disposable ingredient recipe: rename only, change an amount, swap/add/remove ingredients, change instructions, and verify the same ID, batch yield and new macros. Try an invalid ingredient and stale expected data; no changes should persist. Check non-owner access and historical nutrition snapshots.
+3. Deploy the matching MCP server upgrade (v0.3.5) to the existing Supabase Edge Function and refresh MealApp's tool list. The new `update_recipe` tool takes a recipe ID, the current recipe fields from get_recipe as expected, and a partial changes object. It must not be used to create or log a meal. Do not blindly retry a conflict.
+4. After migration and backend verification, merge this PR and publish the PWA together with its updated worker. Open online and relaunch. The new cache is mealplan-v041-r1. Live DB and real mobile verification remain pending.
+
 ## Verification
 
-From the repository root run `node --test tests/sync.test.cjs` with Node 22 or newer. All 11 tests passed for mapping, scaling, historical snapshots, change selection, row identity and conflict handling.
+From the repository root run `node --test tests/sync.test.cjs` with Node 22 or newer. The prior 11 tests plus two recipe-edit tests passed for mapping, scaling, historical snapshots, change selection, row identity and conflict handling.
 
 For the browser test, run `python -m http.server 8041 --bind 127.0.0.1` and then `python tests/browser.py` in another terminal with Python Playwright and /usr/bin/chromium installed. The 390 × 844 Chromium test passed with mocked Supabase endpoints, including sign-in, authenticated requests, reload, offline rollback, adding and removing a log, recipe creation with a simulated failure and explicit retry, navigation, deferred resume, manual refresh, backup isolation, export, local restore and sign-out. No live database writes or physical iPhone tests were performed.
 
@@ -93,3 +100,4 @@ Run `python -m http.server 8000` from this directory, then open `http://localhos
 - Today shows four progress bars with actual consumed amounts, central target, shaded acceptable range, and text status. Scale extends to 115% of the upper range; larger amounts saturate visually but remain numerically visible.
 - Edit targets from Today or More. All four minimum, target and maximum values are editable, validated, saved locally and included in backups. Restore defaults clears local overrides. Targets apply globally (including history); original meal logs and recipes are untouched. Older backups without overrides use the new defaults.
 - Default kcal 2100 (2000–2200), protein 135 g (130–140), carbs 244 g (210–280), fat 65 g (55–75). Calories are independent of macro targets.
+
