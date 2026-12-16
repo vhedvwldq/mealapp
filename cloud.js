@@ -201,7 +201,11 @@ async function synchronize(ops = null) {
         sent = true;
         const call = op.rpc ? op : recipeLog(db, op);
         const extra = op.table === "extras" && !op.old;
-        if (call || extra) {
+        if (call?.rpc === "mealapp_update_recipe") {
+          // CAS makes retries safe; an uncertain result must be synced and reviewed.
+          const { error } = await client.rpc(call.rpc, call.args);
+          if (error) throw error;
+        } else if (call || extra) {
           const key = JSON.stringify(
             call || [op.next.meal_date, op.next.payload],
           );
@@ -318,10 +322,10 @@ async function saveBatch() {
   const { id, rows } = editor;
   if (!rows.length || rows.some((x) => x.ingredientId === "custom"))
     return toast("Use library ingredients for a batch recipe");
-  const name = prompt("New recipe name", R[id][0] + " copy")?.trim();
+  const name = prompt("New recipe name", (editor.name || R[id][0]) + " copy")?.trim();
   if (!name) return;
   const instructions =
-    RD[id].instructions?.trim() || prompt("Instructions")?.trim();
+    (editor.instructions ?? RD[id].instructions)?.trim() || prompt("Instructions")?.trim();
   if (!instructions || rows.some((x) => x.quantity <= 0))
     return toast("Provide instructions and positive amounts");
   if (await synchronize([recipeCopy(editor, name, instructions)])) closeSheet();
@@ -347,3 +351,13 @@ window.addEventListener("offline", () => {
   }
 });
 client.auth.onAuthStateChange(sessionChanged);
+
+
+async function saveRecipeEdit() {
+  if (!account || busy || editor?.mode !== "recipe") return;
+  let op;
+  try { op = recipeEdit(editor); }
+  catch (e) { return toast(e.message); }
+  if (!op) { closeSheet(); return; }
+  if (await synchronize([op])) { closeSheet(); render(); toast("Recipe saved"); }
+}
